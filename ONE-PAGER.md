@@ -35,6 +35,7 @@ A portal lives on people who return, leads sent to agents, listings won, and rev
 
 - **A value people can trust.** Each home is valued three ways (similar sales, rent, the price of a new one), and every DLD sale resets their weights. Tested on second-half 2026 sales: within 10% of the real price for 76% of homes.
 - **Owners** sharpen their own value with details only they know. **Renters** get a neutral check on every renewal. **Buyers** see homes sold below their building's typical price. **Agents** get priced seller leads and a ranking earned on closed deals. **Developers** see real demand by price and home type.
+- **Verified listings.** A home posted through PropWorth, for sale or for rent, comes from its owner already priced against the records, before any agent or competitor has it.
 - **Never:** pass loan details or money stress to anyone without a clear yes, show one owner's numbers to another, or let agents pay to be recommended.
 - **Handling.** Public records hide unit numbers, so homes sit in three tiers: building, floor plan, and the unit once its owner claims it. A nightly job pulls new records and scores yesterday's estimates. Personal data is kept separately, encrypted, in the UAE.
 
