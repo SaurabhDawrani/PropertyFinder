@@ -212,3 +212,6 @@ main>h3{color:#3d2f8f}
 .homecard{display:block;text-decoration:none;color:var(--ink);border-left:5px solid #c9c9d6}
 .homecard.act{border-left-color:#1f9d6b;background:#f3fbf7}
 .homecard .row span .tag{margin-left:0;margin-right:4px}
+
+.homecard b.up{color:#167a52}
+.homecard b.down{color:#b3251f}
