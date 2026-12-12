@@ -207,3 +207,8 @@ main>h3{color:#3d2f8f}
 .proof .slide:nth-child(3){background:#eef8f1;border-color:#cfe9d8}
 .proof .slide:nth-child(4){background:#fff6e6;border-color:#f3e0b5}
 .sugbox button b{color:#3d2f8f}
+
+.tag.none{background:#ececf1;color:#6b6b7b}
+.homecard{display:block;text-decoration:none;color:var(--ink);border-left:5px solid #c9c9d6}
+.homecard.act{border-left-color:#1f9d6b;background:#f3fbf7}
+.homecard .row span .tag{margin-left:0;margin-right:4px}

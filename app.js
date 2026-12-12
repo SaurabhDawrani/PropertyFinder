@@ -645,22 +645,40 @@
     if (c.payment) return aed(c.principal) + ' became yours this month';
     return 'Owning saved you about ' + aed(c.r.all / 12) + ' this month';
   }
+  function demoHome(id, beds, own) {
+    var b = bld(id), t = b.types.filter(function (x) { return x.beds === beds; })[0] || b.types[0];
+    return { b: b.id, beds: t.beds, size: t.sizes[Math.floor(t.sizes.length / 2)], unit: '', adj: { floor: 'middle', view: 'street', parking: 1, cond: 'original', tenant: !!own.lets }, own: own };
+  }
+  function fillHomes() {
+    var have = {}; S.homes.forEach(function (x) { have[x.b] = 1; });
+    var hb = bld('hayat-boulevard'), hr = rentFor(hb, '1');
+    var D3 = [
+      ['zahra-apartments', '2', { y: 2022, h: 1, price: 750000, priceEdited: true, hasLoan: true, loan: 600000, loanEdited: true, rate: RATES.defaultRate, fixY: 2027, fixM: 4, lets: false, rentIn: 72000 }],
+      ['hayat-boulevard', '1', { y: 2023, h: 1, price: typicalPrice(hb, '1', 2023, 1), priceEdited: true, hasLoan: false, loan: 0, loanEdited: true, rate: RATES.defaultRate, fixY: 2028, fixM: 4, lets: true, rentIn: Math.round(hr.all * 0.8 / 1000) * 1000 }],
+      ['noor-townhouses', '3', { y: 2021, h: 2, price: typicalPrice(bld('noor-townhouses'), '3', 2021, 2), priceEdited: true, hasLoan: false, loan: 0, loanEdited: true, rate: RATES.defaultRate, fixY: 2026, fixM: 10, lets: false, rentIn: 0 }]
+    ];
+    D3.forEach(function (d) { if (S.homes.length < 3 && !have[d[0]]) S.homes.push(demoHome(d[0], d[1], d[2])); });
+  }
   function scrHomes() {
-    stash();
-    var h = '<h1>My homes</h1>', tShare = 0, tRent = 0, tPay = 0;
-    if (!S.homes.length) return h + '<p class="muted">No homes yet.</p><a class="btn" href="#/">Find my building</a>';
+    stash(); fillHomes();
+    var h = '<h1>My homes</h1>', cards = '', tShare = 0, tRent = 0, tPay = 0, tVal = 0, nAct = 0, acts = [];
     S.homes.forEach(function (hm, i) {
       withHome(hm, function () {
         var c = ownCalc(), ops = opportunities(c), open = ops[0] && ops[0].worth;
-        tShare += c.share; tPay += c.payment; if (c.o.lets) tRent += c.o.rentIn / 12;
-        h += '<a class="card homecard" href="#/statement" data-act="openhome" data-i="' + i + '"><h2>' + esc(c.b.name) + (open ? '<span class="tag">Something worth doing</span>' : '') + '</h2>';
-        h += '<p class="muted">' + BED[S.beds] + ' · ' + num(S.size) + ' sq ft' + (S.unit ? ' · Unit ' + esc(S.unit) : '') + '</p>';
-        h += '<div class="row"><span>Likely value</span><b>' + aed(c.v.low) + ' to ' + aed(c.v.high) + '</b></div>';
-        h += '<div class="row"><span>Yours</span><b>' + aed(c.share) + '</b></div>';
-        h += '<div class="row"><span>' + monthLine(c) + '</span><b>&#8250;</b></div></a>';
+        tShare += c.share; tPay += c.payment; tVal += c.value; if (c.o.lets) tRent += c.o.rentIn / 12;
+        if (open) { nAct++; acts.push([c.b.name, ops[0].title, ops[0].gapLabel]); }
+        cards += '<a class="card homecard' + (open ? ' act' : '') + '" href="#/statement" data-act="openhome" data-i="' + i + '"><h2>' + esc(c.b.name) + '</h2>';
+        cards += '<p class="muted">' + bhk(S.beds) + ' · ' + num(S.size) + ' sq ft' + (S.unit ? ' · Unit ' + esc(S.unit) : '') + '</p>';
+        cards += '<div class="row"><span>Worth about</span><b>' + aed(c.value) + '</b></div>';
+        cards += '<div class="row"><span>Yours</span><b>' + aed(c.share) + '</b></div>';
+        cards += '<div class="row"><span>' + (open ? '<span class="tag">Action</span> ' + ops[0].title : '<span class="tag none">No action</span> Nothing worth doing this month') + '</span><b>' + (open ? ops[0].gapLabel : '') + ' &#8250;</b></div></a>';
       });
     });
-    h += '<div class="card dark"><h3>All my homes</h3><div class="row"><span>Yours in total</span><b>' + aed(tShare) + '</b></div><div class="row"><span>Rent received each month</span><b>' + aed(tRent) + '</b></div><div class="row"><span>Loan payments each month</span><b>' + aed(tPay) + '</b></div></div>';
+    h += '<div class="card hero"><h3>All my homes</h3><div class="huge">' + aed(tVal) + '</div><p>' + S.homes.length + ' homes. <b>' + aed(tShare) + '</b> of it is yours.</p>';
+    h += '<div class="row"><span>Actions open</span><b>' + nAct + ' of ' + S.homes.length + ' homes</b></div>';
+    acts.forEach(function (x) { h += '<div class="row"><span>' + esc(x[0]) + ': ' + x[1] + '</span><b>' + x[2] + '</b></div>'; });
+    h += '<div class="row"><span>Rent received each month</span><b>' + aed(tRent) + '</b></div><div class="row"><span>Loan payments each month</span><b>' + aed(tPay) + '</b></div></div>';
+    h += cards;
     if (S.homes.length < 3) h += '<button class="btn ghost" data-act="addhome">Add another home</button>';
     return h;
   }
@@ -822,7 +840,7 @@
     app.innerHTML = html;
     backBtn.hidden = !r.length;
     var ml = document.getElementById('myhomes'), wl = document.getElementById('where');
-    if (ml && ml.style) { ml.hidden = !S.homes.length || r[0] === 'homes'; if (wl) wl.hidden = !ml.hidden; }
+    if (ml && ml.style) { ml.hidden = r[0] === 'homes'; if (wl) wl.hidden = !ml.hidden; }
     save();
     window.scrollTo(0, keepScroll ? y : 0);
   }

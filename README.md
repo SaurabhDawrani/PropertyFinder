@@ -14,7 +14,7 @@ A clickable, mobile-first prototype for the Property Finder Product Builder chal
 4. **Home statement:** what this month's payment did, the owner's share, the one thing worth doing (switch loan, raise rent, move up, sell) with its gap, cost and payback, the market in Town Square, and a safety check.
 5. **Sell:** asking price with a private margin, whether now is a good time, what the owner would walk away with, then three ways to sell, ending in a hand-off to an agent.
 6. **Rent it out:** likely rent from Ejari leases in the building, the return on the home, and a hand-off to an agent to find a tenant.
-7. **My homes:** a wallet for up to three homes.
+7. **My homes:** a wallet for up to three homes, with the total value, how much of it is the owner's, and which homes have an action open. It opens with three example homes so the summary can be seen without setting one up.
 
 **Renter** ("I rent" on the first screen)
 
@@ -62,6 +62,7 @@ Corrections and weights were set on January to June 2026 sales and tested on Jul
 - **Detail adjustments.** The effect of parking, balcony, view, floor and condition on the value is a fixed rule, not learned from data. The owner can change each figure between minus 10% and plus 10%, and details can move a value by at most 15% in total.
 - **Reading what the owner writes.** Custom entries and the "something special" box are read by keyword rules that stand in for a language model. A real version would send the text to a model through Property Finder's servers; a public static page cannot hold the key for that.
 - **"What owners and renters say".** Illustrative stories, not customer testimonials: the feature has no users yet. Names and faces are placeholders, and a line under the banner says so. The figures in them come from real sale and lease records or the app's own sums.
+- **The three homes in "My homes".** Examples placed there so the wallet is not empty: one with a loan, one let out, one owned outright. Their values and rents are real; who owns them is not.
 - **Buyers for your home.** The count of renters who could afford a home is derived from its price band, not from real users.
 - **Agents, Mortgage Finder, posting a home, alerts.** Shown as screens; nothing is sent.
 - **Selling costs.** The walk-away figure uses a 2% agent fee plus VAT, the capped bank settlement fee and a round AED 1,000 for the developer's clearance. Unpaid service charges and final bills are named but not counted.
