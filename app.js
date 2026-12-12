@@ -669,7 +669,7 @@
   }
   function scrHomes() {
     stash(); fillHomes();
-    var h = '<h1>My homes</h1>', cards = '', tShare = 0, tRent = 0, tPay = 0, tVal = 0, nAct = 0, acts = [], list = [], used = {}, tPaid = 0;
+    var h = '<h1>My homes</h1>', cards = '', tShare = 0, tRent = 0, tPay = 0, tVal = 0, nAct = 0, acts = [], list = [], used = {}, tPaid = 0, holds = [];
     S.homes.forEach(function (hm, i) {
       withHome(hm, function () {
         var c = ownCalc(), ops = opportunities(c), open = ops[0] && ops[0].worth, one = '', pick = open ? ops[0] : null;
@@ -680,6 +680,8 @@
         if (pick) used[pick.id] = 1;
         var paid = +c.o.price || 0, gain = c.value - paid, sg = gain >= 0 ? '+' : '&minus;';
         tPaid += paid;
+        var yrs = Math.max(0.5, 2026.95 - ((+c.o.y || 2026) + (c.o.h === 2 ? 0.75 : 0.25))), cagr = paid > 0 ? (Math.pow(c.value / paid, 1 / yrs) - 1) * 100 : 0;
+        if (paid > 0) holds.push([paid, yrs]);
         tShare += c.share; tPay += c.payment; tVal += c.value; if (c.o.lets) tRent += c.o.rentIn / 12;
         if (open) { nAct++; acts.push([c.b.name, pick.title, pick.gapLabel]); }
         one += '<a class="card homecard' + (open ? ' act' : '') + '" href="#/statement" data-act="openhome" data-i="' + i + '"><h2>' + esc(c.b.name) + '</h2>';
@@ -687,12 +689,15 @@
         one += '<div class="row"><span>Worth about</span><b>' + aed(c.value) + '</b></div>';
         one += '<div class="row"><span>Yours</span><b>' + (c.o.hasLoan ? aed(c.share) : 'All of it') + '</b></div>';
         if (paid > 0) one += '<div class="row"><span>Gain on ' + aed(paid) + ' paid' + (c.o.y ? ' in ' + c.o.y : '') + '</span><b class="' + (gain >= 0 ? 'up' : 'down') + '">' + sg + aed(Math.abs(gain)) + ' (' + sg + Math.abs(gain / paid * 100).toFixed(0) + '%)</b></div>';
+        if (paid > 0) one += '<div class="row"><span>Return a year, compounded</span><b class="' + (cagr >= 0 ? 'up' : 'down') + '">' + (cagr >= 0 ? '+' : '&minus;') + Math.abs(cagr).toFixed(1) + '%</b></div>';
         one += '<div class="row"><span>' + (open ? '<span class="tag">Action</span> ' + pick.title : '<span class="tag none">No action</span> Nothing worth doing this month') + '</span><b>' + (open ? pick.gapLabel : '') + ' &#8250;</b></div></a>';
         list.push([open ? 0 : 1, one]);
       });
     });
     h += '<div class="card hero"><h3>All my homes</h3><div class="huge">' + aed(tVal) + '</div><p>' + S.homes.length + ' homes. <b>' + aed(tShare) + '</b> of it is yours.</p>';
-    if (tPaid > 0) { var tg = tVal - tPaid, ts = tg >= 0 ? '+' : '&minus;'; h += '<div class="row"><span>Gain on the ' + aed(tPaid) + ' you paid</span><b>' + ts + aed(Math.abs(tg)) + ' (' + ts + Math.abs(tg / tPaid * 100).toFixed(0) + '%)</b></div>'; }
+    if (tPaid > 0) { var tg = tVal - tPaid, ts = tg >= 0 ? '+' : '&minus;'; h += '<div class="row"><span>Gain on the ' + aed(tPaid) + ' you paid</span><b>' + ts + aed(Math.abs(tg)) + ' (' + ts + Math.abs(tg / tPaid * 100).toFixed(0) + '%)</b></div>';
+      var rl = -0.9, rh = 2; for (var it = 0; it < 40; it++) { var rm = (rl + rh) / 2, fv = 0; holds.forEach(function (x) { fv += x[0] * Math.pow(1 + rm, x[1]); }); if (fv < tVal) rl = rm; else rh = rm; }
+      var tr = (rl + rh) / 2 * 100; h += '<div class="row"><span>Return a year, compounded</span><b>' + (tr >= 0 ? '+' : '&minus;') + Math.abs(tr).toFixed(1) + '%</b></div>'; }
     h += '<div class="row"><span>Actions open</span><b>' + nAct + ' of ' + S.homes.length + ' homes</b></div>';
     acts.forEach(function (x) { h += '<div class="row"><span>' + esc(x[0]) + ': ' + x[1] + '</span><b>' + x[2] + '</b></div>'; });
     h += '<div class="row"><span>Rent received each month</span><b>' + aed(tRent) + '</b></div><div class="row"><span>Loan payments each month</span><b>' + aed(tPay) + '</b></div></div>';

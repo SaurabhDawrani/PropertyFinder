@@ -14,7 +14,7 @@ A clickable, mobile-first prototype for the Property Finder Product Builder chal
 4. **Home statement:** what this month's payment did, the owner's share, the one thing worth doing (switch loan, raise rent, move up, sell) with its gap, cost and payback, the market in Town Square, and a safety check.
 5. **Sell:** asking price with a private margin, whether now is a good time, what the owner would walk away with, then three ways to sell, ending in a hand-off to an agent.
 6. **Rent it out:** likely rent from Ejari leases in the building, the return on the home, and a hand-off to an agent to find a tenant.
-7. **My homes:** a wallet for up to three homes, with the total value, how much of it is the owner's, the gain on what they paid, and which homes have an action open. It opens with three example homes so the summary can be seen without setting one up.
+7. **My homes:** a wallet for up to three homes, with the total value, how much of it is the owner's, the gain on what they paid with the compounded yearly return, and which homes have an action open. It opens with three example homes so the summary can be seen without setting one up.
 
 **Renter** ("I rent" on the first screen)
 
