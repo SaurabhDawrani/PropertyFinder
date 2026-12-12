@@ -186,12 +186,10 @@
     return esc(b.name) + ' · ' + BED[S.beds] + ' · ' + num(S.size) + ' sq ft' + (S.unit ? ' · Unit ' + esc(S.unit) : '');
   }
   function rangeBar(v, showPin) {
-    var lo = Math.min.apply(null, v.methods.map(function (x) { return x.v; }).concat([v.low])) * 0.97;
-    var hi = Math.max.apply(null, v.methods.map(function (x) { return x.v; }).concat([v.high])) * 1.03;
-    function pos(x) { return clamp((x - lo) / (hi - lo) * 100, 0, 100); }
-    var h = '<div class="range"><div class="track"></div>';
-    h += '<div class="band" style="left:' + pos(v.low) + '%;width:' + (pos(v.high) - pos(v.low)) + '%"></div>';
-    v.methods.forEach(function (m) { h += '<div class="tick c-' + m.id + '" style="left:' + pos(m.v) + '%"></div>'; });
+    var lo = v.low, hi = v.high;
+    function pos(x) { return (x - lo) / (hi - lo) * 100; }
+    var h = '<div class="range"><div class="track"></div><div class="band" style="left:0;width:100%"></div>';
+    v.methods.forEach(function (m) { var q = pos(m.v); if (q >= 2 && q <= 98) h += '<div class="tick c-' + m.id + '" style="left:' + q + '%"></div>'; });
     if (showPin) h += '<div class="pin" style="left:' + clamp(pos(v.yours), 12, 88) + '%">Your home</div>';
     h += '<div class="ends"><span>' + aed(lo) + '</span><span>' + aed(hi) + '</span></div></div>';
     return h;
@@ -386,10 +384,8 @@
     var mmA = COM.monthly[k] && COM.monthly[k]['2025'][lmA - 1] >= 5 ? COM.monthly[k] : COM.monthly.all, yoyA = mmA['2026'][lmA - 1] / mmA['2025'][lmA - 1] - 1;
     var dirA = hh.length >= 2 ? hh[hh.length - 1][1] / hh[hh.length - 2][1] - 1 : 0, acts = [];
     acts.push(['#/yours', 'Check your home loan', Math.round(COM.loanShare * 100) + '% of buyers in Town Square borrow. See how much of this home is yours, and whether another bank would save you money.']);
-    acts.push(['#/let', 'Rent it out', 'New leases in ' + rrA.src + ' pay ' + aed(rrA.nw) + ' a year, a ' + (rrA.nw / v.yours * 100).toFixed(1) + '% return on this home.']);
     acts.push(['#/post', 'Sell it', 'Homes like yours are selling ' + Math.abs(Math.round(yoyA * 100)) + '% ' + (yoyA < 0 ? 'slower' : 'faster') + ' than a year ago, and prices are ' + (Math.abs(dirA) < 0.01 ? 'flat' : (dirA > 0 ? 'up ' : 'down ') + Math.abs(dirA * 100).toFixed(0) + '%') + ' since mid-year. See what you would walk away with.']);
-    if (b.kind === 'flat' && COM.medianPrice['th|3']) { var tgA = COM.medianPrice['th|3']; acts.push(['#/yours', 'Move up to a townhouse', 'A 3-bed townhouse here sells for about ' + aed(tgA) + ' and needs about ' + aed(buyCosts(tgA).total) + ' in cash. See how far you are.']); }
-    h += '<h3 style="margin-top:4px">What you can do now</h3><div class="list acts">' + acts.map(function (a) { return '<a href="' + a[0] + '"><span><b>' + a[1] + '</b><small>' + a[2] + '</small></span><i>&#8250;</i></a>'; }).join('') + '</div><p class="muted small" style="margin:-2px 2px 14px">From this month\'s sale and lease records.</p>';
+    var actH = '<h3 style="margin-top:6px">What you can do now</h3><div class="list acts">' + acts.map(function (a) { return '<a href="' + a[0] + '"><span><b>' + a[1] + '</b><small>' + a[2] + '</small></span><i>&#8250;</i></a>'; }).join('') + '</div><p class="muted small" style="margin:-2px 2px 14px">From this month\'s sale and lease records. <a class="linkish" href="#/let">Or rent it out</a></p>';
     var sameS = b.sales.filter(function (x) { return x[1] === S.beds; }), listS = (sameS.length >= 3 ? sameS : b.sales).slice(0, 3);
     if (listS.length) {
       h += '<div class="card"><h3>Recently sold in this building</h3>';
@@ -421,6 +417,7 @@
     how += '<p class="muted small">An estimate, not an official valuation. Banks and government use accredited valuers.</p>';
     h += fold('how', 'How we worked it out', '', how);
 
+    h += actH;
     h += '<a class="btn" href="#/yours">See what is yours</a>';
     return h;
   }

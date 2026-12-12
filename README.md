@@ -9,7 +9,7 @@ A clickable, mobile-first prototype for the Property Finder Product Builder chal
 **Owner** ("I own", the default on the first screen)
 
 1. Type a building. Then home type, size (or a custom size), and optionally parking, balcony, view and anything else, each appearing once the one above is filled.
-2. **Value:** one figure and a range, then "What you can do now": actions drawn from this month's sale and lease records (check the loan, rent it out, sell, move up). Below that, recent sales in the building, and "Does your home have something special?" where the owner taps or describes what the records cannot see. Each adjustment shows its percentage and can be changed by the owner.
+2. **Value:** one figure and a range, recent sales in the building, and "Does your home have something special?" where the owner taps or describes what the records cannot see. Each adjustment shows its percentage and can be changed by the owner. It ends with "What you can do now": two actions drawn from this month's sale and lease records (check the home loan, sell it).
 3. **What is yours:** price paid and loan, pre-filled with what was typical for that home at that time.
 4. **Home statement:** what this month's payment did, the owner's share, the one thing worth doing (switch loan, raise rent, move up, sell) with its gap, cost and payback, the market in Town Square, and a safety check.
 5. **Sell:** asking price with a private margin, whether now is a good time, what the owner would walk away with, then three ways to sell, ending in a hand-off to an agent.
