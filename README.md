@@ -2,12 +2,22 @@
 
 **Live prototype:** https://saurabhdawrani.github.io/PropertyFinder/
 
-A clickable, mobile-first prototype for the Property Finder Product Builder challenge (Senior, Buy). It extends PropWorth from "what is my home worth?" to "what is mine, and what is worth doing?", for owners and for renters who want to buy.
+A clickable, mobile-first prototype for the Property Finder Product Builder challenge (Senior, Buy). It extends PropWorth from "what is my home worth?" to "what is mine, and what is worth doing?", for owners and for renters who want to buy. The reasoning behind it is in [ONE-PAGER.md](ONE-PAGER.md).
 
-- **Owner flow:** type your building, choose the home type and size (optionally parking, balcony, view and anything else in your own words), see what the home is worth (one figure and a range, built three ways and weighted), adjust it for what the records cannot see, then open a monthly home statement with the opportunities worth acting on, a wallet for up to three homes, and a one-tap hand-off to an agent or to Mortgage Finder.
-- **Renter flow** (the "I rent" switch on the first screen): what the home you rent is worth, rent against owning, cash needed, whether your renewal is fair, homes in reach, and a plan timed to your lease end. Buying carries you into the owner flow.
+## The two flows
 
-The reasoning behind it is in [ONE-PAGER.md](ONE-PAGER.md).
+**Owner** ("I own", the default on the first screen)
+
+1. Type a building. Then home type, size (or a custom size), and optionally parking, balcony, view and anything else, each appearing once the one above is filled.
+2. **Value:** one figure and a range, recent sales in the building, and "Does your home have something special?" where the owner taps or describes what the records cannot see. Each adjustment shows its percentage and can be changed by the owner.
+3. **What is yours:** price paid and loan, pre-filled with what was typical for that home at that time.
+4. **Home statement:** what this month's payment did, the owner's share, the one thing worth doing (switch loan, raise rent, move up, sell) with its gap, cost and payback, the market in Town Square, and a safety check.
+5. **Sell:** asking price with a private margin, whether now is a good time, what the owner would walk away with, then three ways to sell, ending in a hand-off to an agent.
+6. **My homes:** a wallet for up to three homes.
+
+**Renter** ("I rent" on the first screen)
+
+What the home they rent is worth, rent against the cost of owning it, cash needed and months to go, whether their renewal is fair, homes in reach, a bank-valuation check before agreeing a price, and a plan timed to their lease end. "I have bought" carries them into the owner flow.
 
 ## Run it
 
@@ -32,7 +42,7 @@ Everything about Town Square homes comes from public records:
 
 DLD lists Town Square under two area names, `TOWN SQUARE` and `Al Yelayiss 2`; both are included.
 
-**How the value is built.** Each home type is valued three ways, each corrected against real sale prices and then weighted by how close it came:
+**How the value is built.** Each home is valued three ways, each corrected against real sale prices and then weighted by how close it came:
 
 | Approach | Method | Weight |
 |---|---|---|
@@ -40,20 +50,19 @@ DLD lists Town Square under two area names, `TOWN SQUARE` and `Al Yelayiss 2`; b
 | Rent | Yearly Ejari rent times the price-to-rent multiple for that home type | 40% |
 | A new one | Off-plan price per sq ft in the community, times the resale-to-new ratio | 26% |
 
-The range shown is the middle-half spread of similar sales, capped so the top is never more than 10% above the bottom, and it is centred on the owner's adjusted value. With a typical miss of 5.1%, slightly fewer than half of real sales would land inside a band that narrow; it reads as more precise than the method is.
-
 Corrections and weights were set on January to June 2026 sales and tested on July to December: the weighted value landed within 10% of the real sale price for 76% of homes, with a typical miss of 5.1%.
+
+**The range.** It is the middle-half spread of similar sales, capped so the top is never more than 10% above the bottom, and it follows the owner's adjusted value. With a typical miss of 5.1%, slightly fewer than half of real sales would land inside a band that narrow, so it reads as more precise than the method is. A "High confidence" badge is shown only when the building has eight or more recent sales of that home type.
 
 ## What is mocked or illustrative
 
-- **Unit numbers.** DLD publishes no unit numbers, so a home is identified by building, bedrooms and size. Choosing a home type picks the middle size sold in that building; the exact size can be changed on the value screen.
+- **Unit numbers.** DLD publishes none, so a home is identified by building, bedrooms and size.
 - **Interest rates.** The owner's rate, the best available rate and the rate after a fixed period are illustrative constants.
-- **"What owners and renters say" on the first screen.** These are sample stories, not customer testimonials: the feature has no users yet. Names and faces are placeholders, each card is tagged "Sample", and the figures in them come from real sale and lease records or the app's own sums.
-- **Reading what the owner writes.** Custom entries and the "anything else" box are read by keyword rules that stand in for a language model. A real version would send the text to a model through Property Finder's backend; a public static page cannot hold the key for that.
-- **Detail adjustments.** The effect of parking, balcony, view, floor and condition on the value is a simple fixed rule, not learned from data.
+- **Detail adjustments.** The effect of parking, balcony, view, floor and condition on the value is a fixed rule, not learned from data. The owner can change each figure between minus 10% and plus 10%, and details can move a value by at most 15% in total.
+- **Reading what the owner writes.** Custom entries and the "something special" box are read by keyword rules that stand in for a language model. A real version would send the text to a model through Property Finder's servers; a public static page cannot hold the key for that.
+- **"What owners and renters say".** Sample stories, not customer testimonials: the feature has no users yet. Names and faces are placeholders and each card is tagged "Sample". The figures in them come from real sale and lease records or the app's own sums.
 - **Buyers for your home.** The count of renters who could afford a home is derived from its price band, not from real users.
 - **Agents, Mortgage Finder, posting a home, alerts.** Shown as screens; nothing is sent.
-- **The owner's own figures.** Each adjustment can be nudged up or down by the owner, between minus 10% and plus 10%; the total still cannot move a home beyond its range. On the sell screen the owner can add a private margin to the asking price.
 - **Selling costs.** The walk-away figure uses a 2% agent fee plus VAT, the capped bank settlement fee and a round AED 1,000 for the developer's clearance. Unpaid service charges and final bills are named but not counted.
 - **Service charges.** Not included; DLD publishes them per building and that dataset was not loaded.
 - **Sale-to-loan pairing.** DLD does not link a sale to its home loan. They are paired here when a loan is registered the same day, in the same area, for the same size.
@@ -61,10 +70,11 @@ Corrections and weights were set on January to June 2026 sales and tested on Jul
 ## What is missing, and what it would need
 
 - **Live listings scored against the value,** for real good-deal alerts: needs Property Finder's listing feed.
+- **A real language model** behind the free-text box, and adjustment sizes learned from sale prices instead of fixed rules.
 - **Real loan balances and rates:** needs the owner's input or a bank connection through Mortgage Finder.
 - **Lending limits by income:** the "what you can buy" figure uses cash only.
 - **Unit-level detail and verified ownership:** needs the owner's corrections and a check through Dubai REST.
-- **A tenant check and a seller's net-cash view** before a deal: designed, not built.
+- **A tenant check on a home being bought:** designed, not built.
 - **More than one community and more than one year** for the valuation test.
 
 ## Regenerating the data

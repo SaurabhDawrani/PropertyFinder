@@ -4,6 +4,8 @@ Owners check their value once because a value is a fact that barely moves. In To
 
 **The one monthly reason.** Money moves through a home on a schedule: a loan payment, rent in, service charges. Each month the owner opens Property Finder to see what the home cost them, what it made or saved them, and whether a gap has opened that is worth more than the cost of acting on it (a cheaper loan, a higher rent, the next home, a buyer).
 
+**Built as a managed marketplace.** Standardise what can be standardised (the valuation, the home's recorded facts, the agent, the fees), let the owner supply the rest, and connect owners to ready buyers through agents. The customers are four kinds of owner: one who lives in the home, one who lets it, one who wants to upgrade, and one who holds several and wants them in a single wallet.
+
 ## The market
 
 - **Who owns.** About 977,000 homes. In 2026 (to 12 December), 28,453 were bought from another owner and 93,573 off-plan. 43% of resale buyers took a home loan, and 62% of those borrowed the 80% maximum.
@@ -18,7 +20,7 @@ Sources: [DLD open data](https://dubailand.gov.ae/en/open-data/real-estate-data/
 
 - **Owner.** Bought a 2-bed in Zahra in early 2022 for AED 750K with an 80% loan. It is worth about AED 1.15M and they owe about AED 528K, so about AED 617K is theirs. Each month AED 1,401 of their AED 3,167 payment becomes theirs. They are about AED 170K short of the cash for a 3-bed townhouse, and their fixed rate ends in four months.
 - **Buyer.** Agrees AED 1.21M for a 2-bed where similar homes sold for about AED 1.13M. PropWorth warns that the bank is likely to lend against AED 1.13M, leaving about AED 81K more to find in cash before they sign.
-- **Seller.** Brokers quote up to AED 3.2M for a townhouse. Recorded sales centre on AED 2.9M with a third fewer buyers than last year. One tap posts the home, priced inside its range, to an agent chosen on deals closed in that building.
+- **Seller.** Brokers quote up to AED 3.2M for a townhouse. Recorded sales centre on AED 2.9M with a third fewer buyers than last year. The owner sets an asking price with a private margin, sees what they would walk away with after fees and the loan, and one tap posts the home to an agent chosen on deals closed in that building.
 - **Renter.** Pays AED 75,000 a year for a 2-bed in Zahra. The loan payment on the same home would be about AED 58,000 a year, about AED 21,400 of which would become theirs in the first year. They need about AED 310K in cash, have AED 150K, and are 20 months away at their saving rate.
 
 ## Which metrics it moves
@@ -35,8 +37,8 @@ A portal lives on four numbers: people who return, leads sent to agents, listing
 
 ## What the data makes possible
 
-- **A value people can trust.** Each home is valued three ways (similar sales, rent, the price of a new one). Every DLD sale checks all three and resets their weights. On Town Square's second-half 2026 sales the weighted value was within 10% of the real price 76% of the time, against 71% for similar sales alone.
-- **Owners:** details only they know (view, floor, condition) sharpen their own range.
+- **A value people can trust.** Each home is valued three ways (similar sales, rent, the price of a new one). Every DLD sale checks all three and resets their weights. On Town Square's second-half 2026 sales the weighted value was within 10% of the real price 76% of the time, against 71% for similar sales alone. It is shown as one figure with a range, never a bare number.
+- **Owners:** details only they know (view, parking, balcony, condition), tapped or written in their own words, move their home's value, and each later sale teaches the model what those details are worth.
 - **Renters:** a neutral check on every renewal, and the price of the home they live in.
 - **Buyers:** homes sold below their building's typical price (17% of resales), and a bank-valuation warning.
 - **Agents:** priced, detailed seller leads, and a ranking earned on closed deals.
