@@ -215,3 +215,6 @@ main>h3{color:#3d2f8f}
 
 .homecard b.up{color:#167a52}
 .homecard b.down{color:#b3251f}
+
+.homecard .hcmain{display:block;text-decoration:none;color:inherit}
+.homecard .hcsell{margin:12px 0 0}

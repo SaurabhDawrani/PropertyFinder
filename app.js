@@ -684,13 +684,13 @@
         if (paid > 0) holds.push([paid, yrs]);
         tShare += c.share; tPay += c.payment; tVal += c.value; if (c.o.lets) tRent += c.o.rentIn / 12;
         if (open) { nAct++; acts.push([c.b.name, pick.title, pick.gapLabel]); }
-        one += '<a class="card homecard' + (open ? ' act' : '') + '" href="#/statement" data-act="openhome" data-i="' + i + '"><h2>' + esc(c.b.name) + '</h2>';
+        one += '<div class="card homecard' + (open ? ' act' : '') + '"><a class="hcmain" href="#/statement" data-act="openhome" data-i="' + i + '"><h2>' + esc(c.b.name) + '</h2>';
         one += '<p class="muted">' + bhk(S.beds) + ' · ' + num(S.size) + ' sq ft' + (S.unit ? ' · Unit ' + esc(S.unit) : '') + '</p>';
         one += '<div class="row"><span>Worth about</span><b>' + aed(c.value) + '</b></div>';
         one += '<div class="row"><span>Yours</span><b>' + (c.o.hasLoan ? aed(c.share) : 'All of it') + '</b></div>';
         if (paid > 0) one += '<div class="row"><span>Gain on ' + aed(paid) + ' paid' + (c.o.y ? ' in ' + c.o.y : '') + '</span><b class="' + (gain >= 0 ? 'up' : 'down') + '">' + sg + aed(Math.abs(gain)) + ' (' + sg + Math.abs(gain / paid * 100).toFixed(0) + '%)</b></div>';
         if (paid > 0) one += '<div class="row"><span>Return a year, compounded</span><b class="' + (cagr >= 0 ? 'up' : 'down') + '">' + (cagr >= 0 ? '+' : '&minus;') + Math.abs(cagr).toFixed(1) + '%</b></div>';
-        one += '<div class="row"><span>' + (open ? '<span class="tag">Action</span> ' + pick.title : '<span class="tag none">No action</span> Nothing worth doing this month') + '</span><b>' + (open ? pick.gapLabel : '') + ' &#8250;</b></div></a>';
+        one += '<div class="row"><span>' + (open ? '<span class="tag">Action</span> ' + pick.title : '<span class="tag none">No action</span> Nothing worth doing this month') + '</span><b>' + (open ? pick.gapLabel : '') + ' &#8250;</b></div></a><a class="btn ghost small hcsell" href="#/post" data-act="openhome" data-to="#/post" data-i="' + i + '">Sell this home</a></div>';
         list.push([open ? 0 : 1, one]);
       });
     });
@@ -882,7 +882,7 @@
       if (S.cur >= 0 && (pb !== S.b || pbeds !== S.beds || psz !== S.size)) { stash(); if (S.homes.length < 3) { S.cur = -1; S.unit = ''; } }
       setHome(pb, pbeds, psz); save(); location.hash = '#/value'; return;
     }
-    if (a === 'openhome') { e.preventDefault(); stash(); var hi = +t.getAttribute('data-i'), hm = S.homes[hi]; HOME_KEYS.forEach(function (k2) { S[k2] = JSON.parse(JSON.stringify(hm[k2])); }); S.cur = hi; S.post = null; S.sent = {}; save(); if (location.hash === '#/statement') render(false); else location.hash = '#/statement'; return; }
+    if (a === 'openhome') { e.preventDefault(); stash(); var hi = +t.getAttribute('data-i'), hm = S.homes[hi]; HOME_KEYS.forEach(function (k2) { S[k2] = JSON.parse(JSON.stringify(hm[k2])); }); S.cur = hi; S.post = null; S.sent = {}; save(); var to = t.getAttribute('data-to') || '#/statement'; if (location.hash === to) render(false); else location.hash = to; return; }
     if (a === 'addhome') { S.h = null; stash(); S.cur = -1; S.own = null; S.post = null; S.unit = ''; S.sent = {}; S.adj = { floor: 'middle', view: 'street', parking: 1, cond: 'original', tenant: false }; save(); location.hash = '#/'; return; }
     if (a === 'hmode') { hstate().mode = v; render(true); return; }
     if (a === 'hpick') { var hs = hstate(); hs.b = v; hs.beds = null; hs.size = null; hs.csize = 0; hs.done = {}; render(true); return; }
