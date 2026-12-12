@@ -193,16 +193,30 @@
   function multi(act, set, opts) {
     return '<div class="chips">' + opts.map(function (o) { return '<button class="chip' + (set && set[o[0]] ? ' on' : '') + '" data-act="' + act + '" data-v="' + o[0] + '">' + o[1] + '</button>'; }).join('') + '</div>';
   }
-  function detailsHtml(b) {
-    var h = '';
-    if (b.kind === 'flat') h += '<h3>Floor</h3>' + chips('floor', S.adj.floor, [['low', 'Low'], ['middle', 'Middle'], ['high', 'High']]);
+  function yesno(key, on, opts) {
+    return '<div class="chips">' + opts.map(function (o) { return '<button class="chip' + (!!on === !!o[0] ? ' on' : '') + '" data-act="extraset" data-v="' + key + '" data-on="' + (o[0] ? 1 : 0) + '">' + o[1] + '</button>'; }).join('') + '</div>';
+  }
+  function coreDetails(b) {
+    var ex = S.adj.extras || {}, h = '';
+    h += '<h3>Parking</h3>' + chips('parking', S.adj.parking, [[0, 'None'], [1, '1 space'], [2, '2 spaces']]);
+    h += '<h3>Balcony or terrace</h3>' + yesno('outdoor', ex.outdoor, [[0, 'Standard'], [1, 'Large']]);
     h += '<h3>View</h3>' + chips('view', S.adj.view, [['open', 'Open or park'], ['street', 'Street'], ['blocked', 'Blocked']]);
-    h += '<h3>Parking spaces</h3>' + chips('parking', S.adj.parking, [[0, 'None'], [1, 'One'], [2, 'Two']]);
+    return h;
+  }
+  function detailsHtml(b) {
+    var h = coreDetails(b);
+    if (b.kind === 'flat') h += '<h3>Floor</h3>' + chips('floor', S.adj.floor, [['low', 'Low'], ['middle', 'Middle'], ['high', 'High']]);
     h += '<h3>Inside</h3>' + chips('cond', S.adj.cond, [['original', 'Original'], ['upgraded', 'Upgraded']]);
-    h += '<h3>Who lives there</h3>' + chips('tenant', S.adj.tenant ? 1 : 0, [[0, 'Empty or me'], [1, 'A tenant']]);
-    h += '<h3>Anything extra</h3>' + multi('extra', S.adj.extras, EXTRAS);
+    return h;
+  }
+  function moreDetails(v) {
+    var h = '<h3>Who lives there</h3>' + chips('tenant', S.adj.tenant ? 1 : 0, [[0, 'Empty or me'], [1, 'A tenant']]);
+    h += '<h3>Also has</h3>' + multi('extra', S.adj.extras, EXTRAS.filter(function (x) { return x[0] !== 'outdoor'; }));
     h += '<h3>Matters to some buyers</h3>' + multi('tag', S.adj.tags, TAGS);
-    h += '<label class="f">Anything else worth knowing<textarea data-bind="adj.note" rows="2" placeholder="For example: two parking spaces side by side, new kitchen in 2025">' + esc(S.adj.note || '') + '</textarea></label>';
+    h += '<label class="f">Anything else worth knowing<textarea data-bind="adj.note" rows="2" placeholder="For example: new kitchen in 2025">' + esc(S.adj.note || '') + '</textarea></label>';
+    h += '<label class="f">What do you think it is worth? <span class="h">Optional, in AED</span><input type="number" inputmode="numeric" data-bind="adj.think" value="' + (S.adj.think || '') + '" placeholder="For example ' + Math.round(v.likely / 10000) * 10000 + '"></label>';
+    if (S.adj.think > 0) { var df = S.adj.think / v.yours - 1; h += '<div class="row"><span>Your figure against ours</span><b>' + (Math.abs(df) < 0.005 ? 'The same' : Math.abs(Math.round(df * 100)) + '% ' + (df > 0 ? 'higher' : 'lower')) + '</b></div>' + (S.adj.think > v.high ? '<p class="muted small">Above the range. Only 1 in 4 similar homes sold this high.</p>' : S.adj.think < v.low ? '<p class="muted small">Below the range. Only 1 in 4 similar homes sold this low.</p>' : ''); }
+    h += '<label class="f" style="margin-top:12px">Unit number <span class="h">Optional. Only you see it.</span><input type="text" data-bind="unit" value="' + esc(S.unit) + '" placeholder="For example 304"></label>';
     return h;
   }
   function tagNames() { var t = S.adj.tags || {}; return TAGS.filter(function (x) { return t[x[0]]; }).map(function (x) { return x[1]; }); }
@@ -210,20 +224,31 @@
     var open = S.ui && S.ui[id];
     return '<div class="card fold' + (open ? ' open' : '') + '"><button class="foldh" data-act="fold" data-v="' + id + '"><span>' + title + '</span>' + (right ? '<b>' + right + '</b>' : '') + '<i>' + (open ? '&#8722;' : '+') + '</i></button>' + (open ? '<div class="foldb">' + body + '</div>' : '') + '</div>';
   }
+  function bhk(beds) { return beds === 'S' ? 'Studio' : beds + ' BHK'; }
+  function hstate() { if (!S.h) S.h = { mode: 'own', b: null, beds: null, more: false }; return S.h; }
   function sugHtml(q) {
     q = (q || '').trim().toLowerCase();
-    var list = D.buildings.filter(function (b) { return !q || (b.name.toLowerCase() + ' town square nshama dubai al yelayiss').indexOf(q) >= 0; });
-    if (!q) list = list.slice(0, 4);
-    if (!list.length) return '<p class="muted">No building with that name in Town Square yet.</p>';
-    return (q ? '' : '<h3>Popular in Town Square</h3>') + '<div class="list">' + list.slice(0, 6).map(function (b) {
-      return '<a href="#/b/' + b.id + '"><span><b>' + esc(b.name) + '</b><small>' + (b.kind === 'th' ? 'Townhouses' : 'Flats') + ' · Town Square, Dubai</small></span><i>&#8250;</i></a>';
+    if (!q) return '';
+    var list = D.buildings.filter(function (b) { return (b.name.toLowerCase() + ' town square nshama dubai al yelayiss').indexOf(q) >= 0; });
+    if (!list.length) return '<p class="muted" style="padding:10px 4px">No building with that name in Town Square.</p>';
+    return '<div class="sugbox">' + list.slice(0, 6).map(function (b) {
+      return '<button data-act="hpick" data-v="' + b.id + '"><b>' + esc(b.name) + '</b><small>' + (b.kind === 'th' ? 'Townhouses' : 'Flats') + ' · Town Square, Dubai</small></button>';
     }).join('') + '</div>';
   }
   function scrHome() {
-    var h = '<h1>What is your home worth?</h1>';
-    h += '<input type="search" id="q" placeholder="Type your building or address" autocomplete="off" aria-label="Your building or address">';
-    h += '<div id="sug">' + sugHtml('') + '</div>';
-    h += '<a class="rententry" href="#/rent"><span><b>I rent my home</b><small>See what it is worth and whether you could buy</small></span><i>&#8250;</i></a>';
+    var st = hstate(), b = st.b ? bld(st.b) : null, rent = st.mode === 'rent';
+    var h = '<div class="seg"><button class="' + (rent ? '' : 'on') + '" data-act="hmode" data-v="own">I own</button><button class="' + (rent ? 'on' : '') + '" data-act="hmode" data-v="rent">I rent</button></div>';
+    h += '<h1>' + (rent ? 'Could you own the home you rent?' : 'What is your home worth?') + '</h1>';
+    h += '<div class="search"><input type="search" id="q" value="' + (b ? esc(b.name) : '') + '" placeholder="Community or building" autocomplete="off" aria-label="Community or building"></div>';
+    h += '<div id="sug"></div>';
+    if (!b) return h + '<p class="muted small" style="margin-top:10px">Town Square, Dubai. Try "Zahra" or "Noor".</p>';
+    h += '<h3 style="margin-top:18px">Home type</h3><div class="chips">' + b.types.map(function (t) { return '<button class="chip' + (st.beds === t.beds ? ' on' : '') + '" data-act="hbeds" data-v="' + t.beds + '">' + bhk(t.beds) + '</button>'; }).join('') + '</div>';
+    if (!st.beds) return h;
+    if (!rent) {
+      h += '<button class="morelink" data-act="hmore">' + (st.more ? '&#8722; Hide details' : '+ Parking, balcony, view <span>Optional</span>') + '</button>';
+      if (st.more) h += '<div class="card">' + coreDetails(b) + '</div>';
+    }
+    h += '<button class="btn" data-act="hgo">' + (rent ? 'See if I could own it' : 'See my home\'s value') + '</button>';
     return h;
   }
   function draftFor(b) {
@@ -247,7 +272,7 @@
   function scrValue() {
     var b = bld(S.b), v = val(), k = key(b, S.beds), hh = hist(b, S.beds), delta = v.yours - v.likely;
     var opts = '';
-    b.types.forEach(function (t) { t.sizes.forEach(function (sz) { opts += '<option value="' + t.beds + '|' + sz + '"' + (t.beds === S.beds && sz === S.size ? ' selected' : '') + '>' + BED[t.beds] + ', ' + num(sz) + ' sq ft</option>'; }); });
+    b.types.forEach(function (t) { t.sizes.forEach(function (sz) { opts += '<option value="' + t.beds + '|' + sz + '"' + (t.beds === S.beds && sz === S.size ? ' selected' : '') + '>' + bhk(t.beds) + ' · ' + num(sz) + ' sq ft</option>'; }); });
     var h = '<h1>' + esc(b.name) + '</h1><label class="f">Your home<select data-bind="rt">' + opts + '</select></label>';
     h += '<div class="card hero"><h3>Worth about</h3><div class="huge">' + aed(v.yours) + '</div>';
     h += '<p>Likely range <b>' + aed(v.low) + ' to ' + aed(v.high) + '</b></p>' + rangeBar(v, true);
@@ -260,9 +285,9 @@
     if (tn.length) adj += '<div class="row"><span class="muted">' + tn.join(', ') + '<br><span class="small">Does not change the value. Shown first to buyers who ask for it.</span></span><b>Noted</b></div>';
     adj += '<div class="row"><span>Your home</span><b>' + aed(v.yours) + '</b></div>';
     if (Math.abs(v.likely * (1 + tot) - v.yours) > 1) adj += '<p class="muted small">Details can move a home to the edge of its range. Beyond that, an agent needs to see it.</p>';
-    adj += '<label class="f" style="margin-top:12px">What do you think it is worth? <span class="h">Optional, in AED</span><input type="number" inputmode="numeric" data-bind="adj.think" value="' + (S.adj.think || '') + '" placeholder="For example ' + Math.round(v.likely / 10000) * 10000 + '"></label>';
-    if (S.adj.think > 0) { var df = S.adj.think / v.yours - 1; adj += '<div class="row"><span>Your figure against ours</span><b>' + (Math.abs(df) < 0.005 ? 'The same' : Math.abs(Math.round(df * 100)) + '% ' + (df > 0 ? 'higher' : 'lower')) + '</b></div>' + (S.adj.think > v.high ? '<p class="muted small">Above the range. Only 1 in 4 similar homes sold this high.</p>' : S.adj.think < v.low ? '<p class="muted small">Below the range. Only 1 in 4 similar homes sold this low.</p>' : ''); }
-    adj += '<label class="f" style="margin-top:12px">Unit number <span class="h">Optional. Only you see it.</span><input type="text" data-bind="unit" value="' + esc(S.unit) + '" placeholder="For example 304"></label>';
+    var moreOpen = S.ui && S.ui.more;
+    adj += '<button class="morelink" data-act="fold" data-v="more">' + (moreOpen ? '&#8722; Fewer details' : '+ More details') + '</button>';
+    if (moreOpen) adj += moreDetails(v);
     h += fold('adj', 'Adjust for my home', Math.abs(delta) > 500 ? (delta > 0 ? '+' : '- ') + aed(Math.abs(delta)) : 'View, parking, balcony', adj);
 
     var how = legend(v) + '<p class="muted small" style="margin-top:10px">Three ways of valuing a home, each weighted by how close it came to real sale prices in this community.</p>';
@@ -657,7 +682,18 @@
       setHome(pb, pbeds, psz); save(); location.hash = '#/value'; return;
     }
     if (a === 'openhome') { e.preventDefault(); stash(); var hi = +t.getAttribute('data-i'), hm = S.homes[hi]; HOME_KEYS.forEach(function (k2) { S[k2] = JSON.parse(JSON.stringify(hm[k2])); }); S.cur = hi; S.post = null; S.sent = {}; save(); if (location.hash === '#/statement') render(false); else location.hash = '#/statement'; return; }
-    if (a === 'addhome') { stash(); S.cur = -1; S.own = null; S.post = null; S.unit = ''; S.sent = {}; S.adj = { floor: 'middle', view: 'street', parking: 1, cond: 'original', tenant: false }; save(); location.hash = '#/'; return; }
+    if (a === 'addhome') { S.h = null; stash(); S.cur = -1; S.own = null; S.post = null; S.unit = ''; S.sent = {}; S.adj = { floor: 'middle', view: 'street', parking: 1, cond: 'original', tenant: false }; save(); location.hash = '#/'; return; }
+    if (a === 'hmode') { hstate().mode = v; render(true); return; }
+    if (a === 'hpick') { var hs = hstate(); hs.b = v; hs.beds = null; hs.more = false; render(true); return; }
+    if (a === 'hbeds') { hstate().beds = v; render(true); return; }
+    if (a === 'hmore') { hstate().more = !hstate().more; render(true); return; }
+    if (a === 'extraset') { S.adj.extras = S.adj.extras || {}; S.adj.extras[v] = t.getAttribute('data-on') === '1'; S.post = null; render(true); return; }
+    if (a === 'hgo') {
+      var gs = hstate(), gb = bld(gs.b), gt = gb.types.filter(function (x) { return x.beds === gs.beds; })[0] || gb.types[0], gsz = gt.sizes[Math.floor(gt.sizes.length / 2)];
+      if (gs.mode === 'rent') { setHome(gb.id, gt.beds, gsz); S.rent = null; save(); location.hash = '#/rent'; return; }
+      if (S.cur >= 0) { stash(); if (S.homes.length < 3) { S.cur = -1; S.unit = ''; } }
+      setHome(gb.id, gt.beds, gsz); S.ui = {}; save(); location.hash = '#/value'; return;
+    }
     if (a === 'fold') { S.ui = S.ui || {}; S.ui[v] = !S.ui[v]; render(true); return; }
     if (a === 'extra' || a === 'tag') { var bag = a === 'extra' ? 'extras' : 'tags'; S.adj[bag] = S.adj[bag] || {}; S.adj[bag][v] = !S.adj[bag][v]; S.post = null; render(true); return; }
     if (a === 'dbeds') { var db = bld(S.draft.b), dt = db.types.filter(function (x) { return x.beds === v; })[0]; S.draft.beds = v; S.draft.size = dt.sizes[Math.floor(dt.sizes.length / 2)]; S.draft.other = ''; render(true); return; }

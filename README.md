@@ -4,8 +4,8 @@
 
 A clickable, mobile-first prototype for the Property Finder Product Builder challenge (Senior, Buy). It extends PropWorth from "what is my home worth?" to "what is mine, and what is worth doing?", for owners and for renters who want to buy.
 
-- **Owner flow:** type your building, see what the home is worth (one figure and a range, built three ways and weighted), adjust it for what the records cannot see, then open a monthly home statement with the opportunities worth acting on, a wallet for up to three homes, and a one-tap hand-off to an agent or to Mortgage Finder.
-- **Renter flow** (from the first screen, "I rent my home"): what the home you rent is worth, rent against owning, cash needed, whether your renewal is fair, homes in reach, and a plan timed to your lease end. Buying carries you into the owner flow.
+- **Owner flow:** type your building, choose the home type (optionally parking, balcony and view), see what the home is worth (one figure and a range, built three ways and weighted), adjust it for what the records cannot see, then open a monthly home statement with the opportunities worth acting on, a wallet for up to three homes, and a one-tap hand-off to an agent or to Mortgage Finder.
+- **Renter flow** (the "I rent" switch on the first screen): what the home you rent is worth, rent against owning, cash needed, whether your renewal is fair, homes in reach, and a plan timed to your lease end. Buying carries you into the owner flow.
 
 The reasoning behind it is in [ONE-PAGER.md](ONE-PAGER.md).
 
@@ -44,9 +44,9 @@ Corrections and weights were set on January to June 2026 sales and tested on Jul
 
 ## What is mocked or illustrative
 
-- **Unit numbers.** DLD publishes no unit numbers, so a home is identified by building, bedrooms and size.
+- **Unit numbers.** DLD publishes no unit numbers, so a home is identified by building, bedrooms and size. Choosing a home type picks the middle size sold in that building; the exact size can be changed on the value screen.
 - **Interest rates.** The owner's rate, the best available rate and the rate after a fixed period are illustrative constants.
-- **Detail adjustments.** The effect of floor, view, parking and condition on the value is a simple fixed rule, not learned from data.
+- **Detail adjustments.** The effect of parking, balcony, view, floor and condition on the value is a simple fixed rule, not learned from data.
 - **Buyers for your home.** The count of renters who could afford a home is derived from its price band, not from real users.
 - **Agents, Mortgage Finder, posting a home, alerts.** Shown as screens; nothing is sent.
 - **Selling costs.** The walk-away figure uses a 2% agent fee plus VAT, the capped bank settlement fee and a round AED 1,000 for the developer's clearance. Unpaid service charges and final bills are named but not counted.
