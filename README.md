@@ -13,11 +13,12 @@ A clickable, mobile-first prototype for the Property Finder Product Builder chal
 3. **What is yours:** price paid and loan, pre-filled with what was typical for that home at that time.
 4. **Home statement:** what this month's payment did, the owner's share, the one thing worth doing (switch loan, raise rent, move up, sell) with its gap, cost and payback, the market in Town Square, and a safety check.
 5. **Sell:** asking price with a private margin, whether now is a good time, what the owner would walk away with, then three ways to sell, ending in a hand-off to an agent.
-6. **My homes:** a wallet for up to three homes.
+6. **Rent it out:** likely rent from Ejari leases in the building, the return on the home, and a hand-off to an agent to find a tenant.
+7. **My homes:** a wallet for up to three homes.
 
 **Renter** ("I rent" on the first screen)
 
-What the home they rent is worth, rent against the cost of owning it, cash needed and months to go, whether their renewal is fair, homes in reach, a bank-valuation check before agreeing a price, and a plan timed to their lease end. "I have bought" carries them into the owner flow.
+What the home they rent is worth, rent against the cost of owning it, cash needed and months to go, whether their renewal is fair, homes in reach, a bank-valuation check before agreeing a price, and a plan timed to their lease end. "I have bought" carries them into the owner flow. They can also compare what the same home type rents for across Town Square and ask an agent about homes to rent.
 
 ## Run it
 
@@ -60,7 +61,7 @@ Corrections and weights were set on January to June 2026 sales and tested on Jul
 - **Interest rates.** The owner's rate, the best available rate and the rate after a fixed period are illustrative constants.
 - **Detail adjustments.** The effect of parking, balcony, view, floor and condition on the value is a fixed rule, not learned from data. The owner can change each figure between minus 10% and plus 10%, and details can move a value by at most 15% in total.
 - **Reading what the owner writes.** Custom entries and the "something special" box are read by keyword rules that stand in for a language model. A real version would send the text to a model through Property Finder's servers; a public static page cannot hold the key for that.
-- **"What owners and renters find here".** Four sliding banners on the first screen. Every figure comes from the records or the app's own sums; the home-loan and rent-or-own figures use the illustrative interest rates. They are statements about the data, not customer testimonials: the feature has no users yet.
+- **"What owners and renters say".** Illustrative stories, not customer testimonials: the feature has no users yet. Names and faces are placeholders, and a line under the banner says so. The figures in them come from real sale and lease records or the app's own sums.
 - **Buyers for your home.** The count of renters who could afford a home is derived from its price band, not from real users.
 - **Agents, Mortgage Finder, posting a home, alerts.** Shown as screens; nothing is sent.
 - **Selling costs.** The walk-away figure uses a 2% agent fee plus VAT, the capped bank settlement fee and a round AED 1,000 for the developer's clearance. Unpaid service charges and final bills are named but not counted.

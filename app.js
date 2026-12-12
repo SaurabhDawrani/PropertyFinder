@@ -301,18 +301,21 @@
     var z = bld('zahra-apartments'), v = valuation(z, '2', 968, {}), rr = rentFor(z, '2'), n = RATES.termYears * 12;
     var k = monthsBetween({ y: 2022, m: 4 }, NOW), balNow = bal(600000, RATES.defaultRate, n, k), left = n - k;
     var saving = pay(balNow, RATES.followOnRate, left) - pay(balNow, RATES.bestRate, left);
-    var loan = 0.8 * v.likely, p = pay(loan, RATES.defaultRate, n), sold = 0;
-    D.buildings.forEach(function (x) { sold += x.n; });
+    var last = z.sales.filter(function (x) { return x[1] === '2'; })[0] || z.sales[0], lv = valuation(z, last[1], last[2], {});
+    var inside = last[3] >= lv.low && last[3] <= lv.high;
+    var loan = 0.8 * v.likely, p = pay(loan, RATES.defaultRate, n);
     var T = [
-      ['Accuracy', CAL.accuracyWithin10 + '% within 10%', 'of the real sale price, tested on Town Square homes sold in the second half of 2026.'],
-      ['Home loan', aed(saving) + ' a month', 'is what an owner with a 2022 loan in Zahra Apartments could save by switching before the fixed rate ends, at example rates.'],
-      ['Rent', aed(rr.nw - rr.renew) + ' a year', 'is how much more new leases pay than renewals on a 2 BHK in Zahra Apartments.'],
-      ['Rent or own', aed(p) + ' against ' + aed(rr.all / 12), 'is the monthly cost of owning a Zahra 2 BHK on an 80% loan, against renting the same home.']
+      ['Priya', 'Sold her 2 BHK in Zahra Apartments', 'Three brokers gave me three different prices. PropWorth gave me a range, and my flat sold for ' + aed(last[3]) + ', ' + (inside ? 'right inside it.' : 'very close to it.'), '#f6dbe6', '#b0527c'],
+      ['Omar', 'Owner with a home loan, Town Square', 'My fixed rate was about to end and I had no idea. I switched banks in time and now pay ' + aed(saving) + ' less every month.', '#dbe7f6', '#4a6fa5'],
+      ['Elena', 'Lets out a 2 BHK in Zahra Apartments', 'I kept renewing my tenant at the old rent. New leases in my own building were paying ' + aed(rr.nw - rr.renew) + ' a year more.', '#e1f0da', '#5d8a4a'],
+      ['Rahul', 'Bought the flat he was renting', 'We were paying ' + aed(rr.all / 12) + ' a month in rent. Buying the same flat costs us ' + aed(p) + ', and part of that is ours now.', '#f6ecd9', '#a5813f']
     ];
-    var h = '<div class="proof"><h3>What owners and renters find here</h3><div class="car" id="car">';
-    T.forEach(function (t) { h += '<div class="slide"><small class="kicker">' + t[0] + '</small><b class="fig">' + t[1] + '</b><p>' + t[2] + '</p></div>'; });
+    var h = '<div class="proof"><h3>What owners and renters say</h3><div class="car" id="car">';
+    T.forEach(function (t) {
+      h += '<div class="slide"><p class="quote">&ldquo;' + t[2] + '&rdquo;</p><div class="who">' + face(t[3], t[4]) + '<span><b>' + t[0] + '</b><small>' + t[1] + '</small></span></div></div>';
+    });
     h += '</div><div class="dots" id="dots">' + T.map(function (t, i) { return '<i' + (i === 0 ? ' class="on"' : '') + '></i>'; }).join('') + '</div>';
-    return h + '<p class="muted small" style="text-align:center">Built on ' + num(sold) + ' sales and thousands of leases registered with Dubai Land Department in 2026.</p></div>';
+    return h + '<p class="muted small" style="text-align:center">Illustrative stories, built on real Town Square sale and lease figures.</p></div>';
   }
   function soldLine(b) {
     var x = b.sales[0];
@@ -348,6 +351,7 @@
       if (d.parking && d.balc && d.view) h += elseBox();
     }
     h += '<button class="btn" data-act="hgo">' + (rent ? 'See if I could own it' : 'See my home\'s value') + '</button>';
+    h += '<button class="btn ghost" data-act="hgo" data-to="' + (rent ? 'rentfind' : 'let') + '">' + (rent ? 'Find a home to rent' : 'Rent it out') + '</button>';
     return h;
   }
   function draftFor(b) {
@@ -411,6 +415,7 @@
 
     h += '<a class="btn" href="#/yours">See what is yours</a>';
     h += '<a class="btn ghost" href="#/post">Put my home in front of buyers</a>';
+    h += '<a class="btn ghost" href="#/let">Rent it out</a>';
     return h;
   }
   function scrYours() {
@@ -554,6 +559,7 @@
     h = hKeep2 + fold('safety', 'Safety check', 'If prices fall', h);
 
     h += '<div class="card"><h3>Buyers for your home</h3><div class="mid">' + buyersCount(c.value) + ' renters could afford a home like yours</div><p class="muted">They rent in Town Square and have the cash and income to buy at this price.</p><a class="btn ghost" href="#/post">Sell this home</a></div>';
+    h += '<a class="btn ghost" href="#/let">Rent this home out</a>';
     h += '<a class="btn quiet" href="#/yours">Change my details</a>';
     return h;
   }
@@ -563,6 +569,13 @@
       var c = ownCalc(); o = c.o;
       it = ['Your home: ' + homeLine(), 'Likely value: ' + aed(v.low) + ' to ' + aed(v.high), 'Loan left: ' + aed(c.balance), 'Your rate: ' + o.rate + '%, fixed until ' + ymLabel({ y: o.fixY, m: o.fixM }), 'Your name and phone number'];
       no = ['What you paid for the home'];
+    } else if (kind === 'let') {
+      it = ['Your home: ' + homeLine(), 'Asking rent: ' + aed(S.letRent || rentFor(b, S.beds).nw) + ' a year', 'What you want: find a tenant', 'Your name and phone number'];
+      no = ['Your loan', 'What you paid for the home'];
+    } else if (kind === 'rentfind') {
+      r = ensureRent();
+      it = ['Looking for: a ' + bhk(S.beds) + ' to rent in Town Square', 'Budget: up to ' + aed(r.rent) + ' a year', 'Moving around: ' + ymLabel({ y: r.endY, m: r.endM }), 'Your name and phone number'];
+      no = ['Your savings'];
     } else if (kind === 'preapprove' || kind === 'buy') {
       r = ensureRent();
       it = ['Looking for: a ' + homeLabel(b, S.beds) + ' in Town Square', 'Budget: up to ' + aed(Math.max(priceForCash(r.savings), v.likely)), 'Lease ends: ' + ymLabel({ y: r.endY, m: r.endM }), 'Your name and phone number'];
@@ -574,9 +587,38 @@
     }
     return '<h3>What will be shared</h3><ul class="plain">' + it.map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ul><h3>Not shared</h3><ul class="plain">' + no.map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ul>';
   }
+  function scrLet() {
+    var b = bld(S.b), v = val(), rr = rentFor(b, S.beds);
+    if (!S.letRent) S.letRent = Math.round(rr.nw / 1000) * 1000;
+    var h = '<h1>Rent out your home</h1><p class="muted">' + homeLine() + '</p>';
+    h += '<div class="card hero"><h3>Likely rent</h3><div class="huge">' + aed(rr.nw) + '</div><p>a year, about <b>' + aed(rr.nw / 12) + '</b> a month</p>';
+    h += '<div class="row"><span>New leases in ' + rr.src + '</span><b>' + aed(rr.nw) + '</b></div><div class="row"><span>Renewals pay</span><b>' + aed(rr.renew) + '</b></div><div class="row"><span>Return on your home</span><b>' + (rr.nw / v.yours * 100).toFixed(1) + '% a year</b></div>';
+    h += '<p class="muted small" style="margin-top:8px">From leases registered with Ejari. Before service charges.</p></div>';
+    h += '<div class="card"><label class="f">Your asking rent <span class="h">AED a year</span><input type="number" inputmode="numeric" data-bind="letRent" value="' + S.letRent + '"></label>';
+    var d = S.letRent / rr.nw - 1;
+    h += '<p class="muted small">' + (Math.abs(d) < 0.03 ? 'In line with new leases here.' : d > 0 ? Math.round(d * 100) + '% above new leases here. It may take longer to let.' : Math.round(-d * 100) + '% below new leases here.') + '</p></div>';
+    h += '<a class="btn" href="#/handoff/let">Find a tenant through an agent</a><a class="btn quiet" href="#/value">Back to my home</a>';
+    return h;
+  }
+  function scrRentFind() {
+    var b0 = bld(S.b), r = ensureRent(), list = [];
+    D.buildings.forEach(function (b) {
+      if (!b.types.some(function (t) { return t.beds === S.beds; })) return;
+      var x = b.rent[S.beds]; if (!x || x.n < 3) return;
+      list.push([b, x.new || x.all]);
+    });
+    list.sort(function (a, z) { return a[1] - z[1]; });
+    var h = '<h1>Find a home to rent</h1><p class="muted">' + bhk(S.beds) + ' homes in Town Square, by what new leases pay.</p>';
+    h += '<div class="card"><div class="row"><span>You pay now</span><b>' + aed(r.rent) + ' a year</b></div></div><div class="card">';
+    if (!list.length) h += '<p class="muted">Not enough recent leases of this home type to compare.</p>';
+    list.forEach(function (x) { var df = x[1] - r.rent; h += '<div class="sale"><span>' + esc(x[0].name) + (x[0].id === b0.id ? '<span class="tag">Yours</span>' : '') + '</span><b>' + aed(x[1]) + '</b><small>' + aed(x[1] / 12) + ' a month</small><small style="text-align:right">' + (Math.abs(df) < 1000 ? 'About the same' : df < 0 ? aed(-df) + ' less a year' : aed(df) + ' more a year') + '</small></div>'; });
+    h += '<p class="muted small" style="margin-top:8px">From leases registered with Ejari in 2025 and 2026.</p></div>';
+    h += '<a class="btn" href="#/handoff/rentfind">Ask an agent about homes to rent</a><a class="btn quiet" href="#/rent/result">Back</a>';
+    return h;
+  }
   function scrHandoff(kind) {
     var isLoan = kind === 'loan' || kind === 'preapprove', sent = S.sent[kind], h;
-    var backTo = (kind === 'buy' || kind === 'preapprove') ? '#/rent/result' : '#/statement';
+    var backTo = (kind === 'buy' || kind === 'preapprove') ? '#/rent/result' : kind === 'let' ? '#/let' : kind === 'rentfind' ? '#/rentfind' : '#/statement';
     if (isLoan) {
       h = '<h1>' + (kind === 'loan' ? 'Compare home loans' : 'Get approved for a loan') + '</h1>';
       if (sent) return h + '<div class="ok">Sent to Mortgage Finder. An adviser will call you within one working day.</div><a class="btn" href="' + backTo + '">Back</a>';
@@ -586,7 +628,7 @@
       h += '<button class="btn" data-act="send" data-k="' + kind + '">Send to Mortgage Finder</button><a class="btn quiet" href="' + backTo + '">Not now</a>';
       return h;
     }
-    h = '<h1>' + (kind === 'buy' ? 'An agent for your search' : 'An agent for your home') + '</h1>';
+    h = '<h1>' + (kind === 'buy' || kind === 'rentfind' ? 'An agent for your search' : 'An agent for your home') + '</h1>';
     if (sent) return h + '<div class="ok">Sent to ' + esc(sent) + '. They will contact you.</div><a class="btn" href="' + backTo + '">Back</a>';
     h += '<div class="card"><h3>We suggest</h3>' + agentCard(S.agentIdx) + '<p class="muted small" style="margin-top:8px">Chosen for deals closed in this building, not for advertising.</p></div>';
     h += '<div class="card">' + sharedList(kind) + '</div>';
@@ -752,6 +794,7 @@
     var steps = [[-6, 'Get approved for a loan, so you know your limit'], [-4, 'View homes and compare each price with its range'], [-3, 'Tell your landlord whether you will renew, and agree a price'], [-1, 'Transfer the home and collect the keys'], [0, 'Lease ends. Move in.']];
     h += fold('plan', 'A plan timed to your lease', 'Ends ' + ymLabel(end), '<ul class="steps">' + steps.map(function (s) { return '<li><b>' + ymLabel(addMonths(end, s[0])) + '</b><span>' + s[1] + '</span></li>'; }).join('') + '</ul>');
 
+    h += '<a class="btn ghost" href="#/rentfind">Find another home to rent</a>';
     h += '<a class="btn" href="#/handoff/buy">Talk to an agent who knows Town Square</a><a class="btn ghost" href="#/handoff/preapprove">Get approved for a loan</a>';
     h += '<p style="text-align:center;margin-top:6px"><button class="linkish" data-act="bought">I have bought. Start my statement.</button></p>';
     return h;
@@ -770,6 +813,8 @@
     else if (r[0] === 'handoff') html = scrHandoff(r[1] || 'sell');
     else if (r[0] === 'post') html = r[1] === 'how' ? scrPostHow() : r[1] === 'done' ? scrPostDone() : scrPost();
     else if (r[0] === 'rent') html = r[1] === 'result' ? scrRentResult() : scrRent();
+    else if (r[0] === 'let') html = scrLet();
+    else if (r[0] === 'rentfind') html = scrRentFind();
     else html = scrHome();
     app.innerHTML = html;
     backBtn.hidden = !r.length;
@@ -806,9 +851,10 @@
     if (a === 'extraset') { S.adj.extras = S.adj.extras || {}; S.adj.extras[v] = t.getAttribute('data-on') === '1'; S.post = null; render(true); return; }
     if (a === 'hgo') {
       var gs = hstate(), gb = bld(gs.b), gt = gb.types.filter(function (x) { return x.beds === gs.beds; })[0] || gb.types[0], gsz = gs.size === 'custom' ? (gs.csize >= 150 ? Math.round(gs.csize) : gt.sizes[Math.floor(gt.sizes.length / 2)]) : (gs.size || gt.sizes[Math.floor(gt.sizes.length / 2)]);
-      if (gs.mode === 'rent') { setHome(gb.id, gt.beds, gsz); S.rent = null; save(); location.hash = '#/rent'; return; }
+      var gto = t.getAttribute('data-to');
+      if (gs.mode === 'rent') { setHome(gb.id, gt.beds, gsz); S.rent = null; save(); location.hash = gto === 'rentfind' ? '#/rentfind' : '#/rent'; return; }
       if (S.cur >= 0) { stash(); if (S.homes.length < 3) { S.cur = -1; S.unit = ''; } }
-      setHome(gb.id, gt.beds, gsz); S.ui = {}; save(); location.hash = '#/value'; return;
+      setHome(gb.id, gt.beds, gsz); S.ui = {}; S.letRent = 0; save(); location.hash = gto === 'let' ? '#/let' : '#/value'; return;
     }
     if (a === 'fold') { S.ui = S.ui || {}; S.ui[v] = !S.ui[v]; render(true); return; }
     if (a === 'extra' || a === 'tag') { var bag = a === 'extra' ? 'extras' : 'tags'; S.adj[bag] = S.adj[bag] || {}; S.adj[bag][v] = !S.adj[bag][v]; S.post = null; render(true); return; }
