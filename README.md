@@ -40,6 +40,8 @@ DLD lists Town Square under two area names, `TOWN SQUARE` and `Al Yelayiss 2`; b
 | Rent | Yearly Ejari rent times the price-to-rent multiple for that home type | 40% |
 | A new one | Off-plan price per sq ft in the community, times the resale-to-new ratio | 26% |
 
+The range shown is the middle-half spread of similar sales, capped so the top is never more than 10% above the bottom, and it is centred on the owner's adjusted value. With a typical miss of 5.1%, slightly fewer than half of real sales would land inside a band that narrow; it reads as more precise than the method is.
+
 Corrections and weights were set on January to June 2026 sales and tested on July to December: the weighted value landed within 10% of the real sale price for 76% of homes, with a typical miss of 5.1%.
 
 ## What is mocked or illustrative
@@ -51,6 +53,7 @@ Corrections and weights were set on January to June 2026 sales and tested on Jul
 - **Detail adjustments.** The effect of parking, balcony, view, floor and condition on the value is a simple fixed rule, not learned from data.
 - **Buyers for your home.** The count of renters who could afford a home is derived from its price band, not from real users.
 - **Agents, Mortgage Finder, posting a home, alerts.** Shown as screens; nothing is sent.
+- **The owner's own figures.** Each adjustment can be nudged up or down by the owner, between minus 10% and plus 10%; the total still cannot move a home beyond its range. On the sell screen the owner can add a private margin to the asking price.
 - **Selling costs.** The walk-away figure uses a 2% agent fee plus VAT, the capped bank settlement fee and a round AED 1,000 for the developer's clearance. Unpaid service charges and final bills are named but not counted.
 - **Service charges.** Not included; DLD publishes them per building and that dataset was not loaded.
 - **Sale-to-loan pairing.** DLD does not link a sale to its home loan. They are paired here when a loan is registered the same day, in the same area, for the same size.

@@ -167,3 +167,9 @@ h3 .opt{font-weight:400;text-transform:none;letter-spacing:0;color:var(--ink2);m
 .dots{display:flex;justify-content:center;gap:6px;margin:8px 0 8px}
 .dots i{width:7px;height:7px;border-radius:50%;background:#d6d6e0}
 .dots i.on{background:var(--sel);width:18px;border-radius:4px}
+
+.chips.hints{margin:6px 0 12px}
+.chips.hints .chip{font-size:13px;padding:7px 12px}
+.pc{display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
+.pc button{width:28px;height:28px;border-radius:50%;border:1px solid #d6d6e0;background:#fff;font:inherit;font-size:17px;line-height:1;color:var(--ink);cursor:pointer;padding:0}
+.pc b{min-width:54px;text-align:center}

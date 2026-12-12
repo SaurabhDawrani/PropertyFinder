@@ -90,6 +90,8 @@
     if (ex.bigpark) out.push([0.01, 'Covered or extra-wide parking']);
     if (ex.room) out.push([0.015, "Maid's or study room"]);
     readText(adj).forEach(function (x) { if (x[0] !== 0) out.push([x[0], x[1], true]); });
+    var ov = adj.over || {};
+    out.forEach(function (x) { if (ov[x[1]] != null) { x[3] = x[0]; x[0] = ov[x[1]]; } });
     return out;
   }
   // Three methods, calibrated to DLD sale prices and combined by weight
@@ -103,11 +105,12 @@
     var tw = 0, likely = 0;
     m.forEach(function (x) { tw += x.w; });
     m.forEach(function (x) { x.w = x.w / tw; likely += x.w * x.v; });
-    var half = (p.q3 - p.q1) / 2 * size;
-    var low = likely - half, high = likely + half;
+    var spread = (p.q3 - p.q1) / 2 * size;
     var adjs = adjList(b, adj || {}), a = 0;
     adjs.forEach(function (x) { a += x[0]; });
-    var yours = clamp(likely * (1 + a), low, high);
+    var yours = likely * (1 + clamp(a, -0.15, 0.15));
+    var half = Math.min(spread, yours * 0.0476);
+    var low = yours - half, high = yours + half;
     var conf = p.src === 'building' ? (p.n >= 8 ? 'High' : 'Medium') : 'Low';
     var confWhy = p.src === 'building' ? p.n + ' sales of this home type in this building in the last six months'
       : 'Few recent sales in this building, so Town Square sales of this home type were used';
@@ -241,13 +244,24 @@
   function elseBox() {
     return '<label class="f" style="margin-top:6px">Anything else about your home?<textarea data-bind="adj.note" rows="2" placeholder="For example: corner unit, kitchen renovated in 2025, next to a main road">' + esc(S.adj.note || '') + '</textarea></label>';
   }
+  var HINTS = ['Corner unit', 'Renovated kitchen', 'Pool or park view', 'Private garden', 'Extra storage room', 'Furnished', 'Next to a main road', 'Needs some work'];
+  function hintChips() {
+    var cur = (S.adj.note || '').toLowerCase();
+    return '<div class="chips hints">' + HINTS.map(function (t) { return '<button class="chip' + (cur.indexOf(t.toLowerCase()) >= 0 ? ' on' : '') + '" data-act="hint" data-v="' + t + '">' + t + '</button>'; }).join('') + '</div>';
+  }
+  function pctCtl(x) {
+    var k = esc(x[1]);
+    return '<span class="pc"><button data-act="pct" data-k="' + k + '" data-d="-0.5" aria-label="Lower">&#8722;</button><b class="' + (x[0] > 0 ? 'up' : x[0] < 0 ? 'down' : '') + '">' + (x[0] > 0 ? '+' : '') + (x[0] * 100).toFixed(1) + '%</b><button data-act="pct" data-k="' + k + '" data-d="0.5" aria-label="Raise">+</button></span>';
+  }
   function readRows() {
-    var txt = writtenText(S.adj), found = readText(S.adj), h = '';
+    var txt = writtenText(S.adj), h = '';
     if (!txt) return '';
+    var priced = adjList(bld(S.b), S.adj).filter(function (x) { return x[2]; }), noted = readText(S.adj).filter(function (x) { return x[0] === 0; });
     h += '<h3 style="margin-top:6px">What we read from your words</h3>';
-    if (!found.length) return h + '<p class="muted small">Nothing here changes the price on its own. It is kept with your home for the agent.</p>';
-    found.forEach(function (x) { h += '<div class="row"><span>' + x[1] + '</span><b class="' + (x[0] > 0 ? 'up' : x[0] < 0 ? 'down' : '') + '">' + (x[0] === 0 ? 'Noted' : (x[0] > 0 ? '+' : '') + (x[0] * 100).toFixed(1) + '%') + '</b></div>'; });
-    return h + '<p class="muted small" style="margin-top:6px">Read automatically. "Noted" items do not change the value; they are shown to buyers who ask for them.</p>';
+    if (!priced.length && !noted.length) return h + '<p class="muted small">Nothing here changes the price on its own. It is kept with your home for the agent.</p>';
+    priced.forEach(function (x) { h += '<div class="row"><span>' + x[1] + (x[3] != null && x[3] !== x[0] ? '<br><span class="muted small">Your figure. Ours was ' + (x[3] > 0 ? '+' : '') + (x[3] * 100).toFixed(1) + '%</span>' : '') + '</span>' + pctCtl(x) + '</div>'; });
+    noted.forEach(function (x) { h += '<div class="row"><span>' + x[1] + '</span><b>Noted</b></div>'; });
+    return h + '<p class="muted small" style="margin-top:6px">' + (priced.length ? 'Think a figure is off? Use &#8722; and + to set your own. ' : '') + (noted.length ? '"Noted" items do not change the value; they are shown to buyers who ask for them.' : '') + '</p>';
   }
   function detailsHtml(b) {
     var h = coreDetails(b);
@@ -260,7 +274,7 @@
     h += '<h3>Also has</h3>' + multi('extra', S.adj.extras, EXTRAS.filter(function (x) { return x[0] !== 'outdoor'; }));
     h += '<h3>Matters to some buyers</h3>' + multi('tag', S.adj.tags, TAGS);
     h += '<label class="f">What do you think it is worth? <span class="h">Optional, in AED</span><input type="number" inputmode="numeric" data-bind="adj.think" value="' + (S.adj.think || '') + '" placeholder="For example ' + Math.round(v.likely / 10000) * 10000 + '"></label>';
-    if (S.adj.think > 0) { var df = S.adj.think / v.yours - 1; h += '<div class="row"><span>Your figure against ours</span><b>' + (Math.abs(df) < 0.005 ? 'The same' : Math.abs(Math.round(df * 100)) + '% ' + (df > 0 ? 'higher' : 'lower')) + '</b></div>' + (S.adj.think > v.high ? '<p class="muted small">Above the range. Only 1 in 4 similar homes sold this high.</p>' : S.adj.think < v.low ? '<p class="muted small">Below the range. Only 1 in 4 similar homes sold this low.</p>' : ''); }
+    if (S.adj.think > 0) { var df = S.adj.think / v.yours - 1; h += '<div class="row"><span>Your figure against ours</span><b>' + (Math.abs(df) < 0.005 ? 'The same' : Math.abs(Math.round(df * 100)) + '% ' + (df > 0 ? 'higher' : 'lower')) + '</b></div>' + (S.adj.think > v.high ? '<p class="muted small">Above our range.</p>' : S.adj.think < v.low ? '<p class="muted small">Below our range.</p>' : ''); }
     h += '<label class="f" style="margin-top:12px">Unit number <span class="h">Optional. Only you see it.</span><input type="text" data-bind="unit" value="' + esc(S.unit) + '" placeholder="For example 304"></label>';
     return h;
   }
@@ -290,7 +304,7 @@
     var last = z.sales.filter(function (x) { return x[1] === '2'; })[0] || z.sales[0];
     var loan = 0.8 * v.likely, p = pay(loan, RATES.defaultRate, n);
     var T = [
-      ['Priya', 'Sold her 2 BHK in Zahra Apartments', 'The range was right. My flat sold for ' + aed(last[3]) + ', inside what PropWorth showed me.', '#f6dbe6', '#b0527c'],
+      ['Priya', 'Sold her 2 BHK in Zahra Apartments', (function () { var lv2 = valuation(z, last[1], last[2], {}); return last[3] >= lv2.low && last[3] <= lv2.high ? 'The range was right. My flat sold for ' + aed(last[3]) + ', inside what PropWorth showed me.' : 'My flat sold for ' + aed(last[3]) + ', within 5% of what PropWorth showed me.'; })(), '#f6dbe6', '#b0527c'],
       ['Omar', 'Owner with a home loan', 'I switched my loan before the fixed rate ended. It saves me ' + aed(saving) + ' every month.', '#dbe7f6', '#4a6fa5'],
       ['Elena', 'Lets a 2 BHK in Town Square', 'I found my rent was ' + aed(rr.nw - rr.renew) + ' a year below new leases in my own building.', '#e1f0da', '#5d8a4a'],
       ['Rahul', 'Bought the flat he was renting', 'We paid ' + aed(rr.all / 12) + ' a month in rent. Owning the same flat costs us ' + aed(p) + '.', '#f6ecd9', '#a5813f']
@@ -372,14 +386,14 @@
       listS.forEach(function (x) { h += '<div class="sale"><span>' + bhk(x[1]) + ' · ' + num(x[2]) + ' sq ft</span><b>' + aed(x[3]) + '</b><small>' + dateLabel(x[0]) + '</small><small style="text-align:right">AED ' + num(x[3] / x[2]) + ' per sq ft</small></div>'; });
       h += '<p class="muted small" style="margin-top:8px">Registered with Dubai Land Department.</p></div>';
     }
-    h += '<div class="card ask"><h2>Could anything else change this?</h2><p class="muted">Tell us in your own words. We read it and adjust the value.</p>' + elseBox() + '<button class="btn ghost" data-act="reread">Update my value</button>' + readRows() + '</div>';
+    h += '<div class="card ask"><h2>Does your home have something special?</h2><p class="muted">Two homes in one building can differ by 10 to 15%. Tap what applies or describe it, and the value adjusts.</p>' + hintChips() + elseBox() + '<button class="btn ghost" data-act="reread">Update my value</button>' + readRows() + '</div>';
     var tot = 0, adj = detailsHtml(b);
     adj += '<div class="row"><span>Typical home like this</span><b>' + aed(v.likely) + '</b></div>';
-    v.adjs.forEach(function (x) { tot += x[0]; adj += '<div class="row"><span class="muted">' + x[1] + (x[2] ? ' <span class="small">(from your words)</span>' : '') + '</span><b class="' + (x[0] > 0 ? 'up' : 'down') + '">' + (x[0] > 0 ? '+' : '') + (x[0] * 100).toFixed(1) + '%</b></div>'; });
+    v.adjs.forEach(function (x) { tot += x[0]; adj += '<div class="row"><span class="muted">' + x[1] + (x[2] ? ' <span class="small">(from your words)</span>' : '') + '</span>' + pctCtl(x) + '</div>'; });
     var tn = tagNames();
     if (tn.length) adj += '<div class="row"><span class="muted">' + tn.join(', ') + '<br><span class="small">Does not change the value. Shown first to buyers who ask for it.</span></span><b>Noted</b></div>';
     adj += '<div class="row"><span>Your home</span><b>' + aed(v.yours) + '</b></div>';
-    if (Math.abs(v.likely * (1 + tot) - v.yours) > 1) adj += '<p class="muted small">Details can move a home to the edge of its range. Beyond that, an agent needs to see it.</p>';
+    if (Math.abs(v.likely * (1 + tot) - v.yours) > 1) adj += '<p class="muted small">Details can move the value by up to 15%. Beyond that, an agent needs to see it.</p>';
     var moreOpen = S.ui && S.ui.more;
     adj += '<button class="morelink" data-act="fold" data-v="more">' + (moreOpen ? '&#8722; Fewer details' : '+ More details') + '</button>';
     if (moreOpen) adj += moreDetails(v);
@@ -608,10 +622,11 @@
     return h;
   }
   /* ---- post my home ---- */
-  function ensurePost() { if (!S.post) S.post = { price: Math.round(val().yours / 1000) * 1000, how: null, done: null }; return S.post; }
+  function ensurePost() { if (!S.post) S.post = { price: Math.round(val().yours / 1000) * 1000, how: null, done: null, m: 0, mc: 0 }; return S.post; }
+  function postPrice(p) { var m = p.m === 'custom' ? (p.mc || 0) : (p.m || 0); return Math.round(val().yours * (1 + m / 100) / 1000) * 1000; }
   function priceWhere(p, v) {
-    if (p < v.low) return 'Below the range by ' + Math.round((v.low - p) / v.low * 100) + '%';
-    if (p > v.high) return 'Above the range by ' + Math.round((p - v.high) / v.high * 100) + '%';
+    if (p < v.low) return 'Below the range by ' + ((v.low - p) / v.low * 100).toFixed(1) + '%';
+    if (p > v.high) return 'Above the range by ' + ((p - v.high) / v.high * 100).toFixed(1) + '%';
     return 'Inside the range';
   }
   function walkAway(price) {
@@ -639,8 +654,11 @@
     tagNames().forEach(function (x) { facts.push(x); });
     if (S.adj.note) facts.push(esc(S.adj.note));
     var h = '<h1>Your price</h1><p class="muted">' + homeLine() + '</p><div class="card">';
-    h += '<div class="big" id="pp">' + aed(p.price) + '</div><p><b id="pw">' + priceWhere(p.price, v) + '</b> <span class="muted">· likely range ' + aed(v.low) + ' to ' + aed(v.high) + '</span></p>';
-    h += '<input type="range" id="pr" min="' + lo + '" max="' + hi + '" step="5000" value="' + p.price + '" style="width:100%" aria-label="Your price"></div>';
+    p.price = postPrice(p);
+    h += '<h3>Asking price</h3><div class="big" id="pp">' + aed(p.price) + '</div><p><b id="pw">' + priceWhere(p.price, v) + '</b> <span class="muted">· our estimate ' + aed(v.yours) + ', likely range ' + aed(v.low) + ' to ' + aed(v.high) + '</span></p>';
+    h += '<h3 style="margin-top:14px">Add a margin</h3><div class="chips">' + [[0, 'None'], [3, '+3%'], [5, '+5%'], [10, '+10%'], ['custom', 'Custom']].map(function (o) { return '<button class="chip' + (String(p.m || 0) === String(o[0]) ? ' on' : '') + '" data-act="margin" data-v="' + o[0] + '">' + o[1] + '</button>'; }).join('') + '</div>';
+    if (p.m === 'custom') h += '<input type="number" inputmode="decimal" class="custom" data-bind="post.mc" value="' + (p.mc || '') + '" placeholder="Your margin in %, for example 7">';
+    h += '<p class="muted small">Private to you. Buyers see the asking price, not your margin or our estimate of your home.</p></div>';
     var tk = key(b, S.beds), tlm = D.meta.lastFullMonth || 11;
     var tmm = COM.monthly[tk] && COM.monthly[tk]['2025'][tlm - 1] >= 5 ? COM.monthly[tk] : COM.monthly.all;
     var tyoy = tmm['2026'][tlm - 1] / tmm['2025'][tlm - 1] - 1, thh = hist(b, S.beds), tdir = thh.length >= 2 ? thh[thh.length - 1][1] / thh[thh.length - 2][1] - 1 : 0;
@@ -650,6 +668,7 @@
     h += '<div class="row"><span>Prices since mid-year</span><b class="' + (tdir >= 0.01 ? 'up' : tdir <= -0.01 ? 'down' : '') + '">' + (Math.abs(tdir) < 0.01 ? 'Flat' : (tdir > 0 ? 'Up ' : 'Down ') + Math.abs(tdir * 100).toFixed(0) + '%') + '</b></div>';
     h += '<p class="muted small">' + (slow ? 'Fewer buyers than last year. A price inside the range matters more than usual, and waiting is a fair choice if you are not in a hurry.' : 'Buyers are about as active as last year.') + (family ? ' Family homes in Dubai sell most from June to August.' : '') + '</p></div>';
     h += '<div class="card"><h3>What you would walk away with</h3><div id="wa">' + walkAway(p.price) + '</div></div>';
+    facts.unshift('Asking price ' + aed(p.price));
     h += '<div class="card"><h3>What buyers will see</h3><ul class="plain">' + facts.map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ul><a class="linkish" href="#/value">Change these details</a></div>';
     return h + '<a class="btn" href="#/post/how">Next</a>';
   }
@@ -782,6 +801,9 @@
     if (a === 'hbeds') { var hb = hstate(), hbt = bld(hb.b).types.filter(function (x) { return x.beds === v; })[0]; hb.beds = v; hb.size = null; hb.csize = 0; render(true); return; }
     if (a === 'hsize') { hstate().size = v === 'custom' ? 'custom' : +v; render(true); return; }
     if (a === 'reread') { render(true); return; }
+    if (a === 'hint') { var nt = S.adj.note || ''; if (nt.toLowerCase().indexOf(v.toLowerCase()) >= 0) { nt = nt.replace(new RegExp('(, )?' + v.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i'), '').replace(/^, /, ''); } else { nt = nt ? nt + ', ' + v : v; } S.adj.note = nt; S.post = null; render(true); return; }
+    if (a === 'pct') { var pk = t.getAttribute('data-k'), pcur = adjList(bld(S.b), S.adj).filter(function (x) { return x[1] === pk; })[0]; if (pcur) { S.adj.over = S.adj.over || {}; S.adj.over[pk] = Math.round(clamp(pcur[0] + (+t.getAttribute('data-d')) / 100, -0.10, 0.10) * 1000) / 1000; S.post = null; render(true); } return; }
+    if (a === 'margin') { var mp = ensurePost(); mp.m = v === 'custom' ? 'custom' : +v; mp.price = postPrice(mp); render(true); return; }
     if (a === 'hmore') { hstate().more = !hstate().more; render(true); return; }
     if (a === 'extraset') { S.adj.extras = S.adj.extras || {}; S.adj.extras[v] = t.getAttribute('data-on') === '1'; S.post = null; render(true); return; }
     if (a === 'hgo') {
@@ -822,6 +844,7 @@
     if (path === 'unit' || path === 'ownName' || path === 'ownPhone') { S[path] = raw; save(); return; }
     if (path === 'adj.note') { S.adj.note = raw; S.post = null; render(true); return; }
     if (path.indexOf('adj.c.') === 0) { S.adj.c = S.adj.c || {}; S.adj.c[path.slice(6)] = raw; S.post = null; render(true); return; }
+    if (path === 'post.mc') { var pm = ensurePost(); pm.mc = clamp(parseFloat(raw) || 0, -20, 30); pm.price = postPrice(pm); render(true); return; }
     if (path === 'h.csize') { hstate().csize = parseFloat(raw) || 0; render(true); return; }
     if (path === 'draft.other') { var dv = parseFloat(raw) || 0; S.draft.other = dv > 0 ? dv : ''; if (dv >= 150) S.draft.size = Math.round(dv); render(true); return; }
     var v = parseFloat(raw); if (isNaN(v)) v = 0;
