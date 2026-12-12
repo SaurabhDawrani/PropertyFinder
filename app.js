@@ -301,13 +301,14 @@
     var x = b.sales[0];
     return x ? '<p class="muted small" style="margin:10px 2px 0">' + b.n + ' homes sold here in 2026. Latest: ' + bhk(x[1]) + ', ' + aed(x[3]) + ', ' + dateLabel(x[0]) + '.</p>' : '';
   }
-  function scrHome() {
+  function scrHome() { return homeTop() + proofHtml(); }
+  function homeTop() {
     var st = hstate(), b = st.b ? bld(st.b) : null, rent = st.mode === 'rent';
     var h = '<div class="seg"><button class="' + (rent ? '' : 'on') + '" data-act="hmode" data-v="own">I own</button><button class="' + (rent ? 'on' : '') + '" data-act="hmode" data-v="rent">I rent</button></div>';
     h += '<h1>' + (rent ? 'Could you own the home you rent?' : 'What is your home worth?') + '</h1>';
     h += '<div class="search"><input type="search" id="q" value="' + (b ? esc(b.name) : '') + '" placeholder="Community or building" autocomplete="off" aria-label="Community or building"></div>';
     h += '<div id="sug"></div>';
-    if (!b) return h + '<p class="muted small" style="margin-top:10px">Town Square, Dubai. Try "Zahra" or "Noor".</p>' + proofHtml();
+    if (!b) return h + '<p class="muted small" style="margin-top:10px">Town Square, Dubai. Try "Zahra" or "Noor".</p>';
     h += soldLine(b);
     h += '<h3 style="margin-top:18px">Home type</h3><div class="chips">' + b.types.map(function (t) { return '<button class="chip' + (st.beds === t.beds ? ' on' : '') + '" data-act="hbeds" data-v="' + t.beds + '">' + bhk(t.beds) + '</button>'; }).join('') + '</div>';
     if (!st.beds) return h;
@@ -358,7 +359,7 @@
     var h = '<h1>' + esc(b.name) + '</h1><label class="f">Your home<select data-bind="rt">' + opts + '</select></label>';
     h += '<div class="card hero"><h3>Worth about</h3><div class="huge">' + aed(v.yours) + '</div>';
     h += '<p>Likely range <b>' + aed(v.low) + ' to ' + aed(v.high) + '</b></p>' + rangeBar(v, true);
-    h += '<p style="margin-top:10px"><span class="badge ' + v.conf + '">' + v.conf + ' confidence</span> <span class="muted small">' + v.confWhy + '.</span></p></div>';
+    h += (v.conf === 'High' ? '<p style="margin-top:10px"><span class="badge High">High confidence</span> <span class="muted small">' + v.confWhy + '.</span></p>' : '<p class="muted small" style="margin-top:10px">Based on ' + (v.psf.src === 'building' ? 'recent sales of this home type in this building' : 'Town Square sales of this home type') + '.</p>') + '</div>';
 
     var sameS = b.sales.filter(function (x) { return x[1] === S.beds; }), listS = (sameS.length >= 3 ? sameS : b.sales).slice(0, 3);
     if (listS.length) {
