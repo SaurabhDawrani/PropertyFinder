@@ -1,12 +1,14 @@
 # PropWorth: from "what is it worth?" to "what is worth doing?"
 
+**In one line.** Each month, PropWorth tells an owner whether there is an action worth taking to raise the return on the home they bought, or that there is none.
+
 **The idea.** Owners check their value once because a value barely moves: a Town Square townhouse was AED 2.90M in the first half of 2026 and AED 2.89M in the second, while resales across Dubai fell by a third. So each month PropWorth shows an owner what their home cost them, what it made or saved them, and whether a gap has opened that is worth more than the cost of acting on it: a cheaper loan, a higher rent, the next home, a buyer.
 
 **Why it matters.** Every listing starts with an owner. One who returns monthly shows Property Finder their next move before any agent sees it. The focus is the owner who bought from another owner with a home loan.
 
 ## The market
 
-- **Who owns.** About 977,000 homes. In 2026, 28,453 were bought from another owner; 43% of those buyers took a loan and 62% of them borrowed the 80% maximum. About 224,000 people rent a freehold home and move about every two years.
+- **Who owns.** About 977,000 homes. In 2026, 28,453 were bought from another owner, 22% of home sales (73% were off-plan); 43% of those buyers took a loan and 62% of them borrowed the 80% maximum. About 224,000 people rent a freehold home and move about every two years.
 - **What they deal with.** Monthly: loan payment, utilities, cooling. Quarterly: service charges. Yearly: rent renewal, with 90 days' notice and capped increases. Every few years: the fixed rate ends. At purchase: about 27% of the price in cash, since fees cannot be financed.
 - **Who they pay and talk to.** Bank, owners' association, utilities, DLD, agent, property manager, tenant.
 - **Rules.** At most three agents may advertise one home; official valuations need an accredited valuer, so PropWorth is an estimate.
