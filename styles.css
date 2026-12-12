@@ -146,3 +146,5 @@ h1{font-size:28px}
 input.custom{margin:-4px 0 14px;border-radius:10px}
 .card.ask h2{margin-bottom:4px}
 .card.ask .btn{margin-top:2px}
+
+h3 .opt{font-weight:400;text-transform:none;letter-spacing:0;color:var(--ink2);margin-left:4px}

@@ -292,9 +292,20 @@
     var ht = b.types.filter(function (t) { return t.beds === st.beds; })[0] || b.types[0];
     h += '<h3>Size</h3><div class="chips">' + ht.sizes.map(function (z) { return '<button class="chip' + (st.size === z ? ' on' : '') + '" data-act="hsize" data-v="' + z + '">' + num(z) + ' sq ft</button>'; }).join('') + '<button class="chip' + (st.size === 'custom' ? ' on' : '') + '" data-act="hsize" data-v="custom">Custom</button></div>';
     if (st.size === 'custom') h += '<input type="number" inputmode="numeric" class="custom" data-bind="h.csize" value="' + (st.csize || '') + '" placeholder="Size in sq ft, as on your title deed">';
+    if (!st.size || (st.size === 'custom' && !(st.csize >= 150))) return h;
     if (!rent) {
-      h += '<button class="morelink" data-act="hmore">' + (st.more ? '&#8722; Hide details' : '+ Parking, balcony, view, anything else <span>Optional</span>') + '</button>';
-      if (st.more) h += '<div class="card">' + coreDetails(b) + elseBox() + '</div>';
+      var d = st.done || (st.done = {}), opt = ' <span class="opt">Optional</span>';
+      h += '<h3>Parking' + opt + '</h3>' + chips('parking', d.parking ? S.adj.parking : '', [[0, 'None'], [1, '1 space'], [2, '2 spaces'], ['custom', 'Custom']]);
+      if (d.parking && S.adj.parking === 'custom') h += customBox('parking', 'For example: 2 covered spaces side by side');
+      if (d.parking) {
+        h += '<h3>Balcony or terrace' + opt + '</h3>' + chips('balc', d.balc ? (S.adj.balc || 'std') : '', [['std', 'Standard'], ['large', 'Large'], ['custom', 'Custom']]);
+        if (d.balc && S.adj.balc === 'custom') h += customBox('balcony', 'For example: wraparound terrace with a garden');
+      }
+      if (d.parking && d.balc) {
+        h += '<h3>View' + opt + '</h3>' + chips('view', d.view ? S.adj.view : '', [['open', 'Open or park'], ['street', 'Street'], ['blocked', 'Blocked'], ['custom', 'Custom']]);
+        if (d.view && S.adj.view === 'custom') h += customBox('view', 'For example: pool view from the living room');
+      }
+      if (d.parking && d.balc && d.view) h += elseBox();
     }
     h += '<button class="btn" data-act="hgo">' + (rent ? 'See if I could own it' : 'See my home\'s value') + '</button>';
     return h;
@@ -736,8 +747,8 @@
     if (a === 'openhome') { e.preventDefault(); stash(); var hi = +t.getAttribute('data-i'), hm = S.homes[hi]; HOME_KEYS.forEach(function (k2) { S[k2] = JSON.parse(JSON.stringify(hm[k2])); }); S.cur = hi; S.post = null; S.sent = {}; save(); if (location.hash === '#/statement') render(false); else location.hash = '#/statement'; return; }
     if (a === 'addhome') { S.h = null; stash(); S.cur = -1; S.own = null; S.post = null; S.unit = ''; S.sent = {}; S.adj = { floor: 'middle', view: 'street', parking: 1, cond: 'original', tenant: false }; save(); location.hash = '#/'; return; }
     if (a === 'hmode') { hstate().mode = v; render(true); return; }
-    if (a === 'hpick') { var hs = hstate(); hs.b = v; hs.beds = null; hs.more = false; render(true); return; }
-    if (a === 'hbeds') { var hb = hstate(), hbt = bld(hb.b).types.filter(function (x) { return x.beds === v; })[0]; hb.beds = v; hb.size = hbt.sizes[Math.floor(hbt.sizes.length / 2)]; render(true); return; }
+    if (a === 'hpick') { var hs = hstate(); hs.b = v; hs.beds = null; hs.size = null; hs.csize = 0; hs.done = {}; render(true); return; }
+    if (a === 'hbeds') { var hb = hstate(), hbt = bld(hb.b).types.filter(function (x) { return x.beds === v; })[0]; hb.beds = v; hb.size = null; hb.csize = 0; render(true); return; }
     if (a === 'hsize') { hstate().size = v === 'custom' ? 'custom' : +v; render(true); return; }
     if (a === 'reread') { render(true); return; }
     if (a === 'hmore') { hstate().more = !hstate().more; render(true); return; }
@@ -752,7 +763,7 @@
     if (a === 'extra' || a === 'tag') { var bag = a === 'extra' ? 'extras' : 'tags'; S.adj[bag] = S.adj[bag] || {}; S.adj[bag][v] = !S.adj[bag][v]; S.post = null; render(true); return; }
     if (a === 'dbeds') { var db = bld(S.draft.b), dt = db.types.filter(function (x) { return x.beds === v; })[0]; S.draft.beds = v; S.draft.size = dt.sizes[Math.floor(dt.sizes.length / 2)]; S.draft.other = ''; render(true); return; }
     if (a === 'dsize') { S.draft.size = +v; S.draft.other = ''; render(true); return; }
-    if (a === 'adj') { var g = t.getAttribute('data-g'); S.adj[g] = g === 'parking' ? (v === 'custom' ? 'custom' : +v) : g === 'tenant' ? v === '1' : v; if (g === 'balc') { S.adj.extras = S.adj.extras || {}; S.adj.extras.outdoor = v === 'large'; } S.post = null; render(true); return; }
+    if (a === 'adj') { var g = t.getAttribute('data-g'); if (!route().length) { var hd = hstate(); hd.done = hd.done || {}; hd.done[g] = true; } S.adj[g] = g === 'parking' ? (v === 'custom' ? 'custom' : +v) : g === 'tenant' ? v === '1' : v; if (g === 'balc') { S.adj.extras = S.adj.extras || {}; S.adj.extras.outdoor = v === 'large'; } S.post = null; render(true); return; }
     if (a === 'loan') { o = ensureOwn(); o.hasLoan = v === '1'; render(true); return; }
     if (a === 'lets') { o = ensureOwn(); o.lets = v === '1'; render(true); return; }
     if (a === 'drop') { S.safety.drop = +v; render(true); return; }
@@ -780,7 +791,7 @@
     if (path === 'unit' || path === 'ownName' || path === 'ownPhone') { S[path] = raw; save(); return; }
     if (path === 'adj.note') { S.adj.note = raw; S.post = null; render(true); return; }
     if (path.indexOf('adj.c.') === 0) { S.adj.c = S.adj.c || {}; S.adj.c[path.slice(6)] = raw; S.post = null; render(true); return; }
-    if (path === 'h.csize') { hstate().csize = parseFloat(raw) || 0; save(); return; }
+    if (path === 'h.csize') { hstate().csize = parseFloat(raw) || 0; render(true); return; }
     if (path === 'draft.other') { var dv = parseFloat(raw) || 0; S.draft.other = dv > 0 ? dv : ''; if (dv >= 150) S.draft.size = Math.round(dv); render(true); return; }
     var v = parseFloat(raw); if (isNaN(v)) v = 0;
     if (path === 'alert.amt') { S.alert = S.alert || { on: false, amt: 500 }; S.alert.amt = v; save(); return; }
