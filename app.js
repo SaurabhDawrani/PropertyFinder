@@ -45,6 +45,33 @@
     var c = COM.psf[key(b, beds)] || COM.psf['flat|2'];
     return { med: c.med, q1: c.q1, q3: c.q3, n: c.n, src: 'community' };
   }
+  var READ = [
+    [/sea view|lake|lagoon|pool view|park view|open view|skyline|burj|golf/i, 0.03, 'Open or special view', 'view'],
+    [/corner|end unit|end of (the )?row/i, 0.01, 'Corner or end home', 'corner'],
+    [/renovat|upgrad|new kitchen|new bath|new floor|refurb|remodel/i, 0.03, 'Upgraded or renovated', 'cond'],
+    [/maid|study|extra room|store ?room|storage/i, 0.015, 'Extra room or storage', 'room'],
+    [/garden|terrace|large balcony|big balcony|bigger balcony|huge balcony|backyard|courtyard/i, 0.025, 'Garden, terrace or large balcony', 'outdoor'],
+    [/private pool|plunge pool/i, 0.04, 'Private pool', 'pool'],
+    [/covered|two parking|2 parking|extra parking|bigger parking|big parking|wide parking|double parking|second parking|2 spaces|two spaces|side by side/i, 0.01, 'Extra or better parking', 'bigpark'],
+    [/furnish/i, 0.01, 'Furnished', 'furn'],
+    [/high floor|top floor|penthouse/i, 0.015, 'High floor', 'floorhi'],
+    [/ground floor|low floor/i, -0.015, 'Low floor', 'floorlo'],
+    [/nois|main road|highway|construction|blocked|faces a wall/i, -0.02, 'Noise or blocked outlook', 'noise'],
+    [/needs work|repair|damp|leak|dated|old kitchen|poor condition/i, -0.03, 'Needs work', 'work'],
+    [/tenant|rented out|leased/i, -0.02, 'A tenant lives there', 'tenant'],
+    [/extension|extended|extra bedroom/i, 0.03, 'Extended', 'ext'],
+    [/no parking|without parking/i, -0.015, 'No parking space', 'nopark'],
+    [/vastu|east[- ]facing|north[- ]facing/i, 0, 'Vastu or facing', 'vastu'],
+    [/school|metro|mosque|near (the )?park|walk to/i, 0, 'Close to amenities', 'near']
+  ];
+  function writtenText(adj) { var c = adj.c || {}; return [adj.parking === 'custom' ? c.parking : '', adj.balc === 'custom' ? c.balcony : '', adj.view === 'custom' ? c.view : '', adj.note].filter(Boolean).join('. '); }
+  function readText(adj) {
+    var txt = writtenText(adj), out = [], ex = adj.extras || {};
+    if (!txt) return out;
+    var have = { view: adj.view === 'open', cond: adj.cond === 'upgraded', outdoor: !!ex.outdoor, corner: !!ex.corner, room: !!ex.room, bigpark: !!ex.bigpark || +adj.parking >= 2, tenant: !!adj.tenant, floorhi: adj.floor === 'high', floorlo: adj.floor === 'low', nopark: +adj.parking === 0 };
+    READ.forEach(function (r) { if (r[0].test(txt) && !have[r[3]]) out.push([r[1], r[2]]); });
+    return out;
+  }
   function adjList(b, adj) {
     var out = [];
     if (b.kind === 'flat') {
@@ -62,6 +89,7 @@
     if (ex.outdoor) out.push([0.025, 'Garden, terrace or large balcony']);
     if (ex.bigpark) out.push([0.01, 'Covered or extra-wide parking']);
     if (ex.room) out.push([0.015, "Maid's or study room"]);
+    readText(adj).forEach(function (x) { if (x[0] !== 0) out.push([x[0], x[1], true]); });
     return out;
   }
   // Three methods, calibrated to DLD sale prices and combined by weight
@@ -196,12 +224,30 @@
   function yesno(key, on, opts) {
     return '<div class="chips">' + opts.map(function (o) { return '<button class="chip' + (!!on === !!o[0] ? ' on' : '') + '" data-act="extraset" data-v="' + key + '" data-on="' + (o[0] ? 1 : 0) + '">' + o[1] + '</button>'; }).join('') + '</div>';
   }
+  function customBox(key, ph) {
+    var c = S.adj.c || {};
+    return '<input type="text" class="custom" data-bind="adj.c.' + key + '" value="' + esc(c[key] || '') + '" placeholder="' + ph + '">';
+  }
   function coreDetails(b) {
-    var ex = S.adj.extras || {}, h = '';
-    h += '<h3>Parking</h3>' + chips('parking', S.adj.parking, [[0, 'None'], [1, '1 space'], [2, '2 spaces']]);
-    h += '<h3>Balcony or terrace</h3>' + yesno('outdoor', ex.outdoor, [[0, 'Standard'], [1, 'Large']]);
-    h += '<h3>View</h3>' + chips('view', S.adj.view, [['open', 'Open or park'], ['street', 'Street'], ['blocked', 'Blocked']]);
+    var h = '';
+    h += '<h3>Parking</h3>' + chips('parking', S.adj.parking, [[0, 'None'], [1, '1 space'], [2, '2 spaces'], ['custom', 'Custom']]);
+    if (S.adj.parking === 'custom') h += customBox('parking', 'For example: 2 covered spaces side by side');
+    h += '<h3>Balcony or terrace</h3>' + chips('balc', S.adj.balc || 'std', [['std', 'Standard'], ['large', 'Large'], ['custom', 'Custom']]);
+    if (S.adj.balc === 'custom') h += customBox('balcony', 'For example: wraparound terrace with a garden');
+    h += '<h3>View</h3>' + chips('view', S.adj.view, [['open', 'Open or park'], ['street', 'Street'], ['blocked', 'Blocked'], ['custom', 'Custom']]);
+    if (S.adj.view === 'custom') h += customBox('view', 'For example: pool view from the living room');
     return h;
+  }
+  function elseBox() {
+    return '<label class="f" style="margin-top:6px">Anything else about your home?<textarea data-bind="adj.note" rows="2" placeholder="For example: corner unit, kitchen renovated in 2025, next to a main road">' + esc(S.adj.note || '') + '</textarea></label>';
+  }
+  function readRows() {
+    var txt = writtenText(S.adj), found = readText(S.adj), h = '';
+    if (!txt) return '';
+    h += '<h3 style="margin-top:6px">What we read from your words</h3>';
+    if (!found.length) return h + '<p class="muted small">Nothing here changes the price on its own. It is kept with your home for the agent.</p>';
+    found.forEach(function (x) { h += '<div class="row"><span>' + x[1] + '</span><b class="' + (x[0] > 0 ? 'up' : x[0] < 0 ? 'down' : '') + '">' + (x[0] === 0 ? 'Noted' : (x[0] > 0 ? '+' : '') + (x[0] * 100).toFixed(1) + '%') + '</b></div>'; });
+    return h + '<p class="muted small" style="margin-top:6px">Read automatically. "Noted" items do not change the value; they are shown to buyers who ask for them.</p>';
   }
   function detailsHtml(b) {
     var h = coreDetails(b);
@@ -213,7 +259,6 @@
     var h = '<h3>Who lives there</h3>' + chips('tenant', S.adj.tenant ? 1 : 0, [[0, 'Empty or me'], [1, 'A tenant']]);
     h += '<h3>Also has</h3>' + multi('extra', S.adj.extras, EXTRAS.filter(function (x) { return x[0] !== 'outdoor'; }));
     h += '<h3>Matters to some buyers</h3>' + multi('tag', S.adj.tags, TAGS);
-    h += '<label class="f">Anything else worth knowing<textarea data-bind="adj.note" rows="2" placeholder="For example: new kitchen in 2025">' + esc(S.adj.note || '') + '</textarea></label>';
     h += '<label class="f">What do you think it is worth? <span class="h">Optional, in AED</span><input type="number" inputmode="numeric" data-bind="adj.think" value="' + (S.adj.think || '') + '" placeholder="For example ' + Math.round(v.likely / 10000) * 10000 + '"></label>';
     if (S.adj.think > 0) { var df = S.adj.think / v.yours - 1; h += '<div class="row"><span>Your figure against ours</span><b>' + (Math.abs(df) < 0.005 ? 'The same' : Math.abs(Math.round(df * 100)) + '% ' + (df > 0 ? 'higher' : 'lower')) + '</b></div>' + (S.adj.think > v.high ? '<p class="muted small">Above the range. Only 1 in 4 similar homes sold this high.</p>' : S.adj.think < v.low ? '<p class="muted small">Below the range. Only 1 in 4 similar homes sold this low.</p>' : ''); }
     h += '<label class="f" style="margin-top:12px">Unit number <span class="h">Optional. Only you see it.</span><input type="text" data-bind="unit" value="' + esc(S.unit) + '" placeholder="For example 304"></label>';
@@ -244,9 +289,12 @@
     if (!b) return h + '<p class="muted small" style="margin-top:10px">Town Square, Dubai. Try "Zahra" or "Noor".</p>';
     h += '<h3 style="margin-top:18px">Home type</h3><div class="chips">' + b.types.map(function (t) { return '<button class="chip' + (st.beds === t.beds ? ' on' : '') + '" data-act="hbeds" data-v="' + t.beds + '">' + bhk(t.beds) + '</button>'; }).join('') + '</div>';
     if (!st.beds) return h;
+    var ht = b.types.filter(function (t) { return t.beds === st.beds; })[0] || b.types[0];
+    h += '<h3>Size</h3><div class="chips">' + ht.sizes.map(function (z) { return '<button class="chip' + (st.size === z ? ' on' : '') + '" data-act="hsize" data-v="' + z + '">' + num(z) + ' sq ft</button>'; }).join('') + '<button class="chip' + (st.size === 'custom' ? ' on' : '') + '" data-act="hsize" data-v="custom">Custom</button></div>';
+    if (st.size === 'custom') h += '<input type="number" inputmode="numeric" class="custom" data-bind="h.csize" value="' + (st.csize || '') + '" placeholder="Size in sq ft, as on your title deed">';
     if (!rent) {
-      h += '<button class="morelink" data-act="hmore">' + (st.more ? '&#8722; Hide details' : '+ Parking, balcony, view <span>Optional</span>') + '</button>';
-      if (st.more) h += '<div class="card">' + coreDetails(b) + '</div>';
+      h += '<button class="morelink" data-act="hmore">' + (st.more ? '&#8722; Hide details' : '+ Parking, balcony, view, anything else <span>Optional</span>') + '</button>';
+      if (st.more) h += '<div class="card">' + coreDetails(b) + elseBox() + '</div>';
     }
     h += '<button class="btn" data-act="hgo">' + (rent ? 'See if I could own it' : 'See my home\'s value') + '</button>';
     return h;
@@ -273,14 +321,16 @@
     var b = bld(S.b), v = val(), k = key(b, S.beds), hh = hist(b, S.beds), delta = v.yours - v.likely;
     var opts = '';
     b.types.forEach(function (t) { t.sizes.forEach(function (sz) { opts += '<option value="' + t.beds + '|' + sz + '"' + (t.beds === S.beds && sz === S.size ? ' selected' : '') + '>' + bhk(t.beds) + ' · ' + num(sz) + ' sq ft</option>'; }); });
+    if (opts.indexOf(' selected') < 0) opts = '<option value="' + S.beds + '|' + S.size + '" selected>' + bhk(S.beds) + ' · ' + num(S.size) + ' sq ft (your size)</option>' + opts;
     var h = '<h1>' + esc(b.name) + '</h1><label class="f">Your home<select data-bind="rt">' + opts + '</select></label>';
     h += '<div class="card hero"><h3>Worth about</h3><div class="huge">' + aed(v.yours) + '</div>';
     h += '<p>Likely range <b>' + aed(v.low) + ' to ' + aed(v.high) + '</b></p>' + rangeBar(v, true);
     h += '<p style="margin-top:10px"><span class="badge ' + v.conf + '">' + v.conf + ' confidence</span> <span class="muted small">' + v.confWhy + '.</span></p></div>';
 
+    h += '<div class="card ask"><h2>Could anything else change this?</h2><p class="muted">Tell us in your own words. We read it and adjust the value.</p>' + elseBox() + '<button class="btn ghost" data-act="reread">Update my value</button>' + readRows() + '</div>';
     var tot = 0, adj = detailsHtml(b);
     adj += '<div class="row"><span>Typical home like this</span><b>' + aed(v.likely) + '</b></div>';
-    v.adjs.forEach(function (x) { tot += x[0]; adj += '<div class="row"><span class="muted">' + x[1] + '</span><b class="' + (x[0] > 0 ? 'up' : 'down') + '">' + (x[0] > 0 ? '+' : '') + (x[0] * 100).toFixed(1) + '%</b></div>'; });
+    v.adjs.forEach(function (x) { tot += x[0]; adj += '<div class="row"><span class="muted">' + x[1] + (x[2] ? ' <span class="small">(from your words)</span>' : '') + '</span><b class="' + (x[0] > 0 ? 'up' : 'down') + '">' + (x[0] > 0 ? '+' : '') + (x[0] * 100).toFixed(1) + '%</b></div>'; });
     var tn = tagNames();
     if (tn.length) adj += '<div class="row"><span class="muted">' + tn.join(', ') + '<br><span class="small">Does not change the value. Shown first to buyers who ask for it.</span></span><b>Noted</b></div>';
     adj += '<div class="row"><span>Your home</span><b>' + aed(v.yours) + '</b></div>';
@@ -537,8 +587,10 @@
     var p = ensurePost(), v = val(), b = bld(S.b), lo = Math.round(v.low * 0.85 / 1000) * 1000, hi = Math.round(v.high * 1.2 / 1000) * 1000;
     var facts = [esc(b.name), BED[S.beds] + ', ' + num(S.size) + ' sq ft'];
     if (b.kind === 'flat') facts.push({ low: 'Low floor', middle: 'Middle floor', high: 'High floor' }[S.adj.floor]);
-    facts.push({ open: 'Open or park view', street: 'Street view', blocked: 'Blocked view' }[S.adj.view]);
-    facts.push(['No parking space', 'One parking space', 'Two parking spaces'][+S.adj.parking]);
+    var cc = S.adj.c || {};
+    facts.push(S.adj.view === 'custom' ? esc(cc.view || 'View: as described to the agent') : { open: 'Open or park view', street: 'Street view', blocked: 'Blocked view' }[S.adj.view]);
+    facts.push(S.adj.parking === 'custom' ? esc(cc.parking || 'Parking: as described to the agent') : ['No parking space', 'One parking space', 'Two parking spaces'][+S.adj.parking]);
+    if (S.adj.balc === 'custom' && cc.balcony) facts.push(esc(cc.balcony));
     facts.push(S.adj.cond === 'upgraded' ? 'Upgraded inside' : 'Original inside');
     facts.push(S.adj.tenant ? 'A tenant lives there' : 'Empty on transfer');
     EXTRAS.forEach(function (x) { if ((S.adj.extras || {})[x[0]]) facts.push(x[1]); });
@@ -685,11 +737,13 @@
     if (a === 'addhome') { S.h = null; stash(); S.cur = -1; S.own = null; S.post = null; S.unit = ''; S.sent = {}; S.adj = { floor: 'middle', view: 'street', parking: 1, cond: 'original', tenant: false }; save(); location.hash = '#/'; return; }
     if (a === 'hmode') { hstate().mode = v; render(true); return; }
     if (a === 'hpick') { var hs = hstate(); hs.b = v; hs.beds = null; hs.more = false; render(true); return; }
-    if (a === 'hbeds') { hstate().beds = v; render(true); return; }
+    if (a === 'hbeds') { var hb = hstate(), hbt = bld(hb.b).types.filter(function (x) { return x.beds === v; })[0]; hb.beds = v; hb.size = hbt.sizes[Math.floor(hbt.sizes.length / 2)]; render(true); return; }
+    if (a === 'hsize') { hstate().size = v === 'custom' ? 'custom' : +v; render(true); return; }
+    if (a === 'reread') { render(true); return; }
     if (a === 'hmore') { hstate().more = !hstate().more; render(true); return; }
     if (a === 'extraset') { S.adj.extras = S.adj.extras || {}; S.adj.extras[v] = t.getAttribute('data-on') === '1'; S.post = null; render(true); return; }
     if (a === 'hgo') {
-      var gs = hstate(), gb = bld(gs.b), gt = gb.types.filter(function (x) { return x.beds === gs.beds; })[0] || gb.types[0], gsz = gt.sizes[Math.floor(gt.sizes.length / 2)];
+      var gs = hstate(), gb = bld(gs.b), gt = gb.types.filter(function (x) { return x.beds === gs.beds; })[0] || gb.types[0], gsz = gs.size === 'custom' ? (gs.csize >= 150 ? Math.round(gs.csize) : gt.sizes[Math.floor(gt.sizes.length / 2)]) : (gs.size || gt.sizes[Math.floor(gt.sizes.length / 2)]);
       if (gs.mode === 'rent') { setHome(gb.id, gt.beds, gsz); S.rent = null; save(); location.hash = '#/rent'; return; }
       if (S.cur >= 0) { stash(); if (S.homes.length < 3) { S.cur = -1; S.unit = ''; } }
       setHome(gb.id, gt.beds, gsz); S.ui = {}; save(); location.hash = '#/value'; return;
@@ -698,7 +752,7 @@
     if (a === 'extra' || a === 'tag') { var bag = a === 'extra' ? 'extras' : 'tags'; S.adj[bag] = S.adj[bag] || {}; S.adj[bag][v] = !S.adj[bag][v]; S.post = null; render(true); return; }
     if (a === 'dbeds') { var db = bld(S.draft.b), dt = db.types.filter(function (x) { return x.beds === v; })[0]; S.draft.beds = v; S.draft.size = dt.sizes[Math.floor(dt.sizes.length / 2)]; S.draft.other = ''; render(true); return; }
     if (a === 'dsize') { S.draft.size = +v; S.draft.other = ''; render(true); return; }
-    if (a === 'adj') { var g = t.getAttribute('data-g'); S.adj[g] = g === 'parking' ? +v : g === 'tenant' ? v === '1' : v; S.post = null; render(true); return; }
+    if (a === 'adj') { var g = t.getAttribute('data-g'); S.adj[g] = g === 'parking' ? (v === 'custom' ? 'custom' : +v) : g === 'tenant' ? v === '1' : v; if (g === 'balc') { S.adj.extras = S.adj.extras || {}; S.adj.extras.outdoor = v === 'large'; } S.post = null; render(true); return; }
     if (a === 'loan') { o = ensureOwn(); o.hasLoan = v === '1'; render(true); return; }
     if (a === 'lets') { o = ensureOwn(); o.lets = v === '1'; render(true); return; }
     if (a === 'drop') { S.safety.drop = +v; render(true); return; }
@@ -724,7 +778,9 @@
     if (path === 'rb') { var nb = bld(raw), ty = nb.types[Math.min(1, nb.types.length - 1)]; ty = nb.types.filter(function (x) { return x.beds === S.beds; })[0] || ty; setHome(nb.id, ty.beds, ty.sizes[Math.floor(ty.sizes.length / 2)]); render(true); return; }
     if (path === 'rt') { var pp = raw.split('|'); setHome(S.b, pp[0], +pp[1]); render(true); return; }
     if (path === 'unit' || path === 'ownName' || path === 'ownPhone') { S[path] = raw; save(); return; }
-    if (path === 'adj.note') { S.adj.note = raw; S.post = null; save(); return; }
+    if (path === 'adj.note') { S.adj.note = raw; S.post = null; render(true); return; }
+    if (path.indexOf('adj.c.') === 0) { S.adj.c = S.adj.c || {}; S.adj.c[path.slice(6)] = raw; S.post = null; render(true); return; }
+    if (path === 'h.csize') { hstate().csize = parseFloat(raw) || 0; save(); return; }
     if (path === 'draft.other') { var dv = parseFloat(raw) || 0; S.draft.other = dv > 0 ? dv : ''; if (dv >= 150) S.draft.size = Math.round(dv); render(true); return; }
     var v = parseFloat(raw); if (isNaN(v)) v = 0;
     if (path === 'alert.amt') { S.alert = S.alert || { on: false, amt: 500 }; S.alert.amt = v; save(); return; }

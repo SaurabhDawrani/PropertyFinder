@@ -4,7 +4,7 @@
 
 A clickable, mobile-first prototype for the Property Finder Product Builder challenge (Senior, Buy). It extends PropWorth from "what is my home worth?" to "what is mine, and what is worth doing?", for owners and for renters who want to buy.
 
-- **Owner flow:** type your building, choose the home type (optionally parking, balcony and view), see what the home is worth (one figure and a range, built three ways and weighted), adjust it for what the records cannot see, then open a monthly home statement with the opportunities worth acting on, a wallet for up to three homes, and a one-tap hand-off to an agent or to Mortgage Finder.
+- **Owner flow:** type your building, choose the home type and size (optionally parking, balcony, view and anything else in your own words), see what the home is worth (one figure and a range, built three ways and weighted), adjust it for what the records cannot see, then open a monthly home statement with the opportunities worth acting on, a wallet for up to three homes, and a one-tap hand-off to an agent or to Mortgage Finder.
 - **Renter flow** (the "I rent" switch on the first screen): what the home you rent is worth, rent against owning, cash needed, whether your renewal is fair, homes in reach, and a plan timed to your lease end. Buying carries you into the owner flow.
 
 The reasoning behind it is in [ONE-PAGER.md](ONE-PAGER.md).
@@ -46,6 +46,7 @@ Corrections and weights were set on January to June 2026 sales and tested on Jul
 
 - **Unit numbers.** DLD publishes no unit numbers, so a home is identified by building, bedrooms and size. Choosing a home type picks the middle size sold in that building; the exact size can be changed on the value screen.
 - **Interest rates.** The owner's rate, the best available rate and the rate after a fixed period are illustrative constants.
+- **Reading what the owner writes.** Custom entries and the "anything else" box are read by keyword rules that stand in for a language model. A real version would send the text to a model through Property Finder's backend; a public static page cannot hold the key for that.
 - **Detail adjustments.** The effect of parking, balcony, view, floor and condition on the value is a simple fixed rule, not learned from data.
 - **Buyers for your home.** The count of renters who could afford a home is derived from its price band, not from real users.
 - **Agents, Mortgage Finder, posting a home, alerts.** Shown as screens; nothing is sent.

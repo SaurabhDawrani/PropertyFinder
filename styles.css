@@ -142,3 +142,7 @@ details.sums[open] summary::after{content:' \2212'}
 .morelink{display:block;width:100%;text-align:left;background:none;border:0;font:inherit;font-size:15px;font-weight:600;color:var(--sel);padding:6px 0 16px;cursor:pointer}
 .morelink span{font-weight:400;color:var(--ink2);font-size:13px;margin-left:6px}
 h1{font-size:28px}
+
+input.custom{margin:-4px 0 14px;border-radius:10px}
+.card.ask h2{margin-bottom:4px}
+.card.ask .btn{margin-top:2px}
