@@ -280,13 +280,35 @@
       return '<button data-act="hpick" data-v="' + b.id + '"><b>' + esc(b.name) + '</b><small>' + (b.kind === 'th' ? 'Townhouses' : 'Flats') + ' · Town Square, Dubai</small></button>';
     }).join('') + '</div>';
   }
+  function proofHtml() {
+    var z = bld('zahra-apartments'), v = valuation(z, '2', 968, {}), rr = rentFor(z, '2'), n = RATES.termYears * 12;
+    var k = monthsBetween({ y: 2022, m: 4 }, NOW), balNow = bal(600000, RATES.defaultRate, n, k), left = n - k;
+    var saving = pay(balNow, RATES.followOnRate, left) - pay(balNow, RATES.bestRate, left);
+    var last = z.sales.filter(function (x) { return x[1] === '2'; })[0] || z.sales[0], lv = valuation(z, last[1], last[2], {});
+    var inside = last[3] >= lv.low && last[3] <= lv.high;
+    var loan = 0.8 * v.likely, p = pay(loan, RATES.defaultRate, n), mine = p - loan * RATES.defaultRate / 1200;
+    var cards = [
+      ['Switched home loan', aed(saving) + ' a month saved', 'Owner with a 2022 loan in Zahra Apartments, switching before the fixed rate ended.', 'Example'],
+      ['Sold ' + (inside ? 'inside the range' : 'near the range'), aed(last[3]), bhk(last[1]) + ', ' + num(last[2]) + ' sq ft in Zahra Apartments, ' + dateLabel(last[0]) + '. Estimated range ' + aed(lv.low) + ' to ' + aed(lv.high) + '.', 'Sale record'],
+      ['Checked the rent', aed(rr.nw - rr.renew) + ' a year more', 'New leases on a 2 BHK in Zahra pay ' + aed(rr.nw) + '; renewals pay ' + aed(rr.renew) + '.', 'Lease records'],
+      ['Renter working out a purchase', aed(mine) + ' a month becomes theirs', 'Owning the 2 BHK they rent for ' + aed(rr.all / 12) + ' a month, on an 80% loan.', 'Example']
+    ];
+    var h = '<div class="proof"><h3>What people find here</h3><p class="muted small">' + CAL.accuracyWithin10 + '% of Town Square estimates landed within 10% of the real sale price in the second half of 2026.</p>';
+    cards.forEach(function (c) { h += '<div class="pcard"><span class="ptag">' + c[3] + '</span><small>' + c[0] + '</small><b>' + c[1] + '</b><p>' + c[2] + '</p></div>'; });
+    return h + '</div>';
+  }
+  function soldLine(b) {
+    var x = b.sales[0];
+    return x ? '<p class="muted small" style="margin:10px 2px 0">' + b.n + ' homes sold here in 2026. Latest: ' + bhk(x[1]) + ', ' + aed(x[3]) + ', ' + dateLabel(x[0]) + '.</p>' : '';
+  }
   function scrHome() {
     var st = hstate(), b = st.b ? bld(st.b) : null, rent = st.mode === 'rent';
     var h = '<div class="seg"><button class="' + (rent ? '' : 'on') + '" data-act="hmode" data-v="own">I own</button><button class="' + (rent ? 'on' : '') + '" data-act="hmode" data-v="rent">I rent</button></div>';
     h += '<h1>' + (rent ? 'Could you own the home you rent?' : 'What is your home worth?') + '</h1>';
     h += '<div class="search"><input type="search" id="q" value="' + (b ? esc(b.name) : '') + '" placeholder="Community or building" autocomplete="off" aria-label="Community or building"></div>';
     h += '<div id="sug"></div>';
-    if (!b) return h + '<p class="muted small" style="margin-top:10px">Town Square, Dubai. Try "Zahra" or "Noor".</p>';
+    if (!b) return h + '<p class="muted small" style="margin-top:10px">Town Square, Dubai. Try "Zahra" or "Noor".</p>' + proofHtml();
+    h += soldLine(b);
     h += '<h3 style="margin-top:18px">Home type</h3><div class="chips">' + b.types.map(function (t) { return '<button class="chip' + (st.beds === t.beds ? ' on' : '') + '" data-act="hbeds" data-v="' + t.beds + '">' + bhk(t.beds) + '</button>'; }).join('') + '</div>';
     if (!st.beds) return h;
     var ht = b.types.filter(function (t) { return t.beds === st.beds; })[0] || b.types[0];
@@ -338,6 +360,12 @@
     h += '<p>Likely range <b>' + aed(v.low) + ' to ' + aed(v.high) + '</b></p>' + rangeBar(v, true);
     h += '<p style="margin-top:10px"><span class="badge ' + v.conf + '">' + v.conf + ' confidence</span> <span class="muted small">' + v.confWhy + '.</span></p></div>';
 
+    var sameS = b.sales.filter(function (x) { return x[1] === S.beds; }), listS = (sameS.length >= 3 ? sameS : b.sales).slice(0, 3);
+    if (listS.length) {
+      h += '<div class="card"><h3>Recently sold in this building</h3>';
+      listS.forEach(function (x) { h += '<div class="sale"><span>' + bhk(x[1]) + ' · ' + num(x[2]) + ' sq ft</span><b>' + aed(x[3]) + '</b><small>' + dateLabel(x[0]) + '</small><small style="text-align:right">AED ' + num(x[3] / x[2]) + ' per sq ft</small></div>'; });
+      h += '<p class="muted small" style="margin-top:8px">Registered with Dubai Land Department.</p></div>';
+    }
     h += '<div class="card ask"><h2>Could anything else change this?</h2><p class="muted">Tell us in your own words. We read it and adjust the value.</p>' + elseBox() + '<button class="btn ghost" data-act="reread">Update my value</button>' + readRows() + '</div>';
     var tot = 0, adj = detailsHtml(b);
     adj += '<div class="row"><span>Typical home like this</span><b>' + aed(v.likely) + '</b></div>';
@@ -352,9 +380,6 @@
     h += fold('adj', 'Adjust for my home', Math.abs(delta) > 500 ? (delta > 0 ? '+' : '- ') + aed(Math.abs(delta)) : 'View, parking, balcony', adj);
 
     var how = legend(v) + '<p class="muted small" style="margin-top:10px">Three ways of valuing a home, each weighted by how close it came to real sale prices in this community.</p>';
-    var same = b.sales.filter(function (x) { return x[1] === S.beds; }), list = (same.length >= 3 ? same : b.sales).slice(0, 5);
-    how += '<h3 style="margin-top:14px">Recent sales in this building</h3>';
-    list.forEach(function (x) { how += '<div class="sale"><span>' + BED[x[1]] + ' · ' + num(x[2]) + ' sq ft</span><b>' + aed(x[3]) + '</b><small>' + dateLabel(x[0]) + '</small><small style="text-align:right">AED ' + num(x[3] / x[2]) + ' per sq ft</small></div>'; });
     var yrs = v.likely / v.rent.all, a1 = v.psf.q1 * S.size / v.rent.all, a2 = v.psf.q3 * S.size / v.rent.all;
     how += '<div class="row" style="margin-top:10px"><span>This home costs</span><b>' + yrs.toFixed(1) + ' years of its rent</b></div>';
     how += '<div class="row"><span>Similar homes cost</span><b>' + a1.toFixed(1) + ' to ' + a2.toFixed(1) + ' years</b></div>';

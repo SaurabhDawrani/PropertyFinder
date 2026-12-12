@@ -46,6 +46,7 @@ Corrections and weights were set on January to June 2026 sales and tested on Jul
 
 - **Unit numbers.** DLD publishes no unit numbers, so a home is identified by building, bedrooms and size. Choosing a home type picks the middle size sold in that building; the exact size can be changed on the value screen.
 - **Interest rates.** The owner's rate, the best available rate and the rate after a fixed period are illustrative constants.
+- **"What people find here" on the first screen.** These are not customer testimonials; the feature has no users yet. Two cards are worked examples using the app's own sums and are tagged "Example". The other two quote real sale and lease records.
 - **Reading what the owner writes.** Custom entries and the "anything else" box are read by keyword rules that stand in for a language model. A real version would send the text to a model through Property Finder's backend; a public static page cannot hold the key for that.
 - **Detail adjustments.** The effect of parking, balcony, view, floor and condition on the value is a simple fixed rule, not learned from data.
 - **Buyers for your home.** The count of renters who could afford a home is derived from its price band, not from real users.

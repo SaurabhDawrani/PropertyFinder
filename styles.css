@@ -148,3 +148,10 @@ input.custom{margin:-4px 0 14px;border-radius:10px}
 .card.ask .btn{margin-top:2px}
 
 h3 .opt{font-weight:400;text-transform:none;letter-spacing:0;color:var(--ink2);margin-left:4px}
+
+.proof{margin-top:34px}
+.pcard{position:relative;background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin:0 0 10px}
+.pcard small{display:block;color:var(--ink2);font-size:13px}
+.pcard b{display:block;font-size:19px;letter-spacing:-.2px;margin:2px 0 4px}
+.pcard p{margin:0;font-size:13px;color:var(--ink2)}
+.ptag{position:absolute;top:12px;right:12px;font-size:11px;font-weight:700;color:var(--sel);background:var(--soft);border-radius:999px;padding:2px 9px}
