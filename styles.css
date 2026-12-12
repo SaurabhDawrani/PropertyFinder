@@ -177,3 +177,33 @@ h3 .opt{font-weight:400;text-transform:none;letter-spacing:0;color:var(--ink2);m
 .slide .kicker{display:block;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;color:var(--sel)}
 .slide .fig{display:block;font-size:24px;font-weight:800;letter-spacing:-.4px;margin:6px 0 6px;line-height:1.15}
 .slide p{margin:0;font-size:14px;color:var(--ink2)}
+
+/* --- colour: each section reads as its own block --- */
+.card.hero{background:linear-gradient(135deg,#3d2f8f 0%,#5b46c9 100%);border-color:#3d2f8f;color:#fff}
+.card.hero h3{color:#d9d2ff}
+.card.hero .huge,.card.hero b{color:#fff}
+.card.hero .muted,.card.hero .small{color:#dcd6fb}
+.card.hero .row{border-color:rgba(255,255,255,.22)}
+.card.hero .badge{background:#fff;color:#3d2f8f}
+.card.hero .range .track{background:rgba(255,255,255,.25)}
+.card.hero .range .band{background:rgba(255,255,255,.55)}
+.card.hero .range .pin{color:#fff}
+.card.hero .range .pin:after{background:#fff;border-color:#3d2f8f;box-shadow:0 0 0 1.5px #fff}
+.card.hero .range .ends{color:#e6e1ff}
+.card.hero .range .tick{background:#fff;opacity:.9}
+.card.sold{border-left:5px solid #1f9d6b;background:#f3fbf7}
+.card.sold h3{color:#167a52}
+.card.ask{background:#fff8e6;border-color:#f0dba8;border-left:5px solid #e0a020}
+.card.ask h2{color:#7a5200}
+.card.fold{border-left:5px solid #9b8cf0}
+.list.acts a{border-left:5px solid #2c6fb3;background:#eef5fc}
+.list.acts a:nth-child(2){border-left-color:#ea3934;background:#fdf0ef}
+.list.acts a b{color:#1d4f86}
+.list.acts a:nth-child(2) b{color:#b3251f}
+main>h3{color:#3d2f8f}
+.card.tint{background:#f1edfc;border-color:#d5caf7;border-left:5px solid #5b46c9}
+.proof .slide:nth-child(1){background:#f6f1ff;border-color:#e0d6fb}
+.proof .slide:nth-child(2){background:#eef5fc;border-color:#d2e3f6}
+.proof .slide:nth-child(3){background:#eef8f1;border-color:#cfe9d8}
+.proof .slide:nth-child(4){background:#fff6e6;border-color:#f3e0b5}
+.sugbox button b{color:#3d2f8f}

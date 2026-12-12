@@ -388,7 +388,7 @@
     var actH = '<h3 style="margin-top:6px">What you can do now</h3><div class="list acts">' + acts.map(function (a) { return '<a href="' + a[0] + '"><span><b>' + a[1] + '</b><small>' + a[2] + '</small></span><i>&#8250;</i></a>'; }).join('') + '</div><p class="muted small" style="margin:-2px 2px 14px">From this month\'s sale and lease records. <a class="linkish" href="#/let">Or rent it out</a></p>';
     var sameS = b.sales.filter(function (x) { return x[1] === S.beds; }), listS = (sameS.length >= 3 ? sameS : b.sales).slice(0, 3);
     if (listS.length) {
-      h += '<div class="card"><h3>Recently sold in this building</h3>';
+      h += '<div class="card sold"><h3>Recently sold in this building</h3>';
       listS.forEach(function (x) { h += '<div class="sale"><span>' + bhk(x[1]) + ' · ' + num(x[2]) + ' sq ft</span><b>' + aed(x[3]) + '</b><small>' + dateLabel(x[0]) + '</small><small style="text-align:right">AED ' + num(x[3] / x[2]) + ' per sq ft</small></div>'; });
       h += '<p class="muted small" style="margin-top:8px">Registered with Dubai Land Department.</p></div>';
     }
