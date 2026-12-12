@@ -301,20 +301,18 @@
     var z = bld('zahra-apartments'), v = valuation(z, '2', 968, {}), rr = rentFor(z, '2'), n = RATES.termYears * 12;
     var k = monthsBetween({ y: 2022, m: 4 }, NOW), balNow = bal(600000, RATES.defaultRate, n, k), left = n - k;
     var saving = pay(balNow, RATES.followOnRate, left) - pay(balNow, RATES.bestRate, left);
-    var last = z.sales.filter(function (x) { return x[1] === '2'; })[0] || z.sales[0];
-    var loan = 0.8 * v.likely, p = pay(loan, RATES.defaultRate, n);
+    var loan = 0.8 * v.likely, p = pay(loan, RATES.defaultRate, n), sold = 0;
+    D.buildings.forEach(function (x) { sold += x.n; });
     var T = [
-      ['Priya', 'Sold her 2 BHK in Zahra Apartments', (function () { var lv2 = valuation(z, last[1], last[2], {}); return last[3] >= lv2.low && last[3] <= lv2.high ? 'The range was right. My flat sold for ' + aed(last[3]) + ', inside what PropWorth showed me.' : 'My flat sold for ' + aed(last[3]) + ', within 5% of what PropWorth showed me.'; })(), '#f6dbe6', '#b0527c'],
-      ['Omar', 'Owner with a home loan', 'I switched my loan before the fixed rate ended. It saves me ' + aed(saving) + ' every month.', '#dbe7f6', '#4a6fa5'],
-      ['Elena', 'Lets a 2 BHK in Town Square', 'I found my rent was ' + aed(rr.nw - rr.renew) + ' a year below new leases in my own building.', '#e1f0da', '#5d8a4a'],
-      ['Rahul', 'Bought the flat he was renting', 'We paid ' + aed(rr.all / 12) + ' a month in rent. Owning the same flat costs us ' + aed(p) + '.', '#f6ecd9', '#a5813f']
+      ['Accuracy', CAL.accuracyWithin10 + '% within 10%', 'of the real sale price, tested on Town Square homes sold in the second half of 2026.'],
+      ['Home loan', aed(saving) + ' a month', 'is what an owner with a 2022 loan in Zahra Apartments could save by switching before the fixed rate ends, at example rates.'],
+      ['Rent', aed(rr.nw - rr.renew) + ' a year', 'is how much more new leases pay than renewals on a 2 BHK in Zahra Apartments.'],
+      ['Rent or own', aed(p) + ' against ' + aed(rr.all / 12), 'is the monthly cost of owning a Zahra 2 BHK on an 80% loan, against renting the same home.']
     ];
-    var h = '<div class="proof"><h3>What owners and renters say</h3><div class="car" id="car">';
-    T.forEach(function (t) {
-      h += '<div class="slide"><span class="ptag">Sample</span><p class="quote">&ldquo;' + t[2] + '&rdquo;</p><div class="who">' + face(t[3], t[4]) + '<span><b>' + t[0] + '</b><small>' + t[1] + '</small></span></div></div>';
-    });
+    var h = '<div class="proof"><h3>What owners and renters find here</h3><div class="car" id="car">';
+    T.forEach(function (t) { h += '<div class="slide"><small class="kicker">' + t[0] + '</small><b class="fig">' + t[1] + '</b><p>' + t[2] + '</p></div>'; });
     h += '</div><div class="dots" id="dots">' + T.map(function (t, i) { return '<i' + (i === 0 ? ' class="on"' : '') + '></i>'; }).join('') + '</div>';
-    return h + '<p class="muted small" style="text-align:center">Sample stories. The figures come from public sale and lease records and the sums in this app.</p></div>';
+    return h + '<p class="muted small" style="text-align:center">Built on ' + num(sold) + ' sales and thousands of leases registered with Dubai Land Department in 2026.</p></div>';
   }
   function soldLine(b) {
     var x = b.sales[0];

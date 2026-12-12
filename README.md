@@ -60,7 +60,7 @@ Corrections and weights were set on January to June 2026 sales and tested on Jul
 - **Interest rates.** The owner's rate, the best available rate and the rate after a fixed period are illustrative constants.
 - **Detail adjustments.** The effect of parking, balcony, view, floor and condition on the value is a fixed rule, not learned from data. The owner can change each figure between minus 10% and plus 10%, and details can move a value by at most 15% in total.
 - **Reading what the owner writes.** Custom entries and the "something special" box are read by keyword rules that stand in for a language model. A real version would send the text to a model through Property Finder's servers; a public static page cannot hold the key for that.
-- **"What owners and renters say".** Sample stories, not customer testimonials: the feature has no users yet. Names and faces are placeholders and each card is tagged "Sample". The figures in them come from real sale and lease records or the app's own sums.
+- **"What owners and renters find here".** Four sliding banners on the first screen. Every figure comes from the records or the app's own sums; the home-loan and rent-or-own figures use the illustrative interest rates. They are statements about the data, not customer testimonials: the feature has no users yet.
 - **Buyers for your home.** The count of renters who could afford a home is derived from its price band, not from real users.
 - **Agents, Mortgage Finder, posting a home, alerts.** Shown as screens; nothing is sent.
 - **Selling costs.** The walk-away figure uses a 2% agent fee plus VAT, the capped bank settlement fee and a round AED 1,000 for the developer's clearance. Unpaid service charges and final bills are named but not counted.

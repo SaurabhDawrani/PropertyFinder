@@ -173,3 +173,7 @@ h3 .opt{font-weight:400;text-transform:none;letter-spacing:0;color:var(--ink2);m
 .pc{display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
 .pc button{width:28px;height:28px;border-radius:50%;border:1px solid #d6d6e0;background:#fff;font:inherit;font-size:17px;line-height:1;color:var(--ink);cursor:pointer;padding:0}
 .pc b{min-width:54px;text-align:center}
+
+.slide .kicker{display:block;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;color:var(--sel)}
+.slide .fig{display:block;font-size:24px;font-weight:800;letter-spacing:-.4px;margin:6px 0 6px;line-height:1.15}
+.slide p{margin:0;font-size:14px;color:var(--ink2)}
