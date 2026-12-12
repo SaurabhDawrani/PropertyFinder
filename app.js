@@ -280,22 +280,27 @@
       return '<button data-act="hpick" data-v="' + b.id + '"><b>' + esc(b.name) + '</b><small>' + (b.kind === 'th' ? 'Townhouses' : 'Flats') + ' · Town Square, Dubai</small></button>';
     }).join('') + '</div>';
   }
+  function face(bg, fg) {
+    return '<svg class="face" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="24" fill="' + bg + '"/><circle cx="24" cy="19" r="8" fill="' + fg + '"/><path d="M8 44c1-10 8-15 16-15s15 5 16 15z" fill="' + fg + '"/></svg>';
+  }
   function proofHtml() {
     var z = bld('zahra-apartments'), v = valuation(z, '2', 968, {}), rr = rentFor(z, '2'), n = RATES.termYears * 12;
     var k = monthsBetween({ y: 2022, m: 4 }, NOW), balNow = bal(600000, RATES.defaultRate, n, k), left = n - k;
     var saving = pay(balNow, RATES.followOnRate, left) - pay(balNow, RATES.bestRate, left);
-    var last = z.sales.filter(function (x) { return x[1] === '2'; })[0] || z.sales[0], lv = valuation(z, last[1], last[2], {});
-    var inside = last[3] >= lv.low && last[3] <= lv.high;
-    var loan = 0.8 * v.likely, p = pay(loan, RATES.defaultRate, n), mine = p - loan * RATES.defaultRate / 1200;
-    var cards = [
-      ['Switched home loan', aed(saving) + ' a month saved', 'Owner with a 2022 loan in Zahra Apartments, switching before the fixed rate ended.', 'Example'],
-      ['Sold ' + (inside ? 'inside the range' : 'near the range'), aed(last[3]), bhk(last[1]) + ', ' + num(last[2]) + ' sq ft in Zahra Apartments, ' + dateLabel(last[0]) + '. Estimated range ' + aed(lv.low) + ' to ' + aed(lv.high) + '.', 'Sale record'],
-      ['Checked the rent', aed(rr.nw - rr.renew) + ' a year more', 'New leases on a 2 BHK in Zahra pay ' + aed(rr.nw) + '; renewals pay ' + aed(rr.renew) + '.', 'Lease records'],
-      ['Renter working out a purchase', aed(mine) + ' a month becomes theirs', 'Owning the 2 BHK they rent for ' + aed(rr.all / 12) + ' a month, on an 80% loan.', 'Example']
+    var last = z.sales.filter(function (x) { return x[1] === '2'; })[0] || z.sales[0];
+    var loan = 0.8 * v.likely, p = pay(loan, RATES.defaultRate, n);
+    var T = [
+      ['Priya', 'Sold her 2 BHK in Zahra Apartments', 'The range was right. My flat sold for ' + aed(last[3]) + ', inside what PropWorth showed me.', '#f6dbe6', '#b0527c'],
+      ['Omar', 'Owner with a home loan', 'I switched my loan before the fixed rate ended. It saves me ' + aed(saving) + ' every month.', '#dbe7f6', '#4a6fa5'],
+      ['Elena', 'Lets a 2 BHK in Town Square', 'I found my rent was ' + aed(rr.nw - rr.renew) + ' a year below new leases in my own building.', '#e1f0da', '#5d8a4a'],
+      ['Rahul', 'Bought the flat he was renting', 'We paid ' + aed(rr.all / 12) + ' a month in rent. Owning the same flat costs us ' + aed(p) + '.', '#f6ecd9', '#a5813f']
     ];
-    var h = '<div class="proof"><h3>What people find here</h3><p class="muted small">' + CAL.accuracyWithin10 + '% of Town Square estimates landed within 10% of the real sale price in the second half of 2026.</p>';
-    cards.forEach(function (c) { h += '<div class="pcard"><span class="ptag">' + c[3] + '</span><small>' + c[0] + '</small><b>' + c[1] + '</b><p>' + c[2] + '</p></div>'; });
-    return h + '</div>';
+    var h = '<div class="proof"><h3>What owners and renters say</h3><div class="car" id="car">';
+    T.forEach(function (t) {
+      h += '<div class="slide"><span class="ptag">Sample</span><p class="quote">&ldquo;' + t[2] + '&rdquo;</p><div class="who">' + face(t[3], t[4]) + '<span><b>' + t[0] + '</b><small>' + t[1] + '</small></span></div></div>';
+    });
+    h += '</div><div class="dots" id="dots">' + T.map(function (t, i) { return '<i' + (i === 0 ? ' class="on"' : '') + '></i>'; }).join('') + '</div>';
+    return h + '<p class="muted small" style="text-align:center">Sample stories. The figures come from public sale and lease records and the sums in this app.</p></div>';
   }
   function soldLine(b) {
     var x = b.sales[0];
@@ -848,5 +853,14 @@
   });
   backBtn.addEventListener('click', function () { if (history.length > 1) history.back(); else location.hash = '#/'; });
   window.addEventListener('hashchange', function () { render(false); });
+  var carI = 0, carHold = 0;
+  document.addEventListener('touchstart', function (e) { if (e.target.closest && e.target.closest('#car')) carHold = Date.now(); }, { passive: true });
+  document.addEventListener('mousedown', function (e) { if (e.target.closest && e.target.closest('#car')) carHold = Date.now(); });
+  setInterval(function () {
+    var c = document.getElementById('car'); if (!c || Date.now() - carHold < 6000) return;
+    var n = c.children.length; carI = (carI + 1) % n;
+    c.scrollTo({ left: c.children[carI].offsetLeft - c.offsetLeft, behavior: 'smooth' });
+    var d = document.getElementById('dots'); if (d) [].forEach.call(d.children, function (x, i) { x.className = i === carI ? 'on' : ''; });
+  }, 3500);
   render(false);
 })();

@@ -155,3 +155,15 @@ h3 .opt{font-weight:400;text-transform:none;letter-spacing:0;color:var(--ink2);m
 .pcard b{display:block;font-size:19px;letter-spacing:-.2px;margin:2px 0 4px}
 .pcard p{margin:0;font-size:13px;color:var(--ink2)}
 .ptag{position:absolute;top:12px;right:12px;font-size:11px;font-weight:700;color:var(--sel);background:var(--soft);border-radius:999px;padding:2px 9px}
+
+.car{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none;margin:0 -16px;padding:2px 16px 6px}
+.car::-webkit-scrollbar{display:none}
+.slide{position:relative;flex:0 0 86%;scroll-snap-align:center;background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px 16px 14px;box-shadow:0 2px 10px rgba(20,20,40,.05)}
+.slide .quote{font-size:16px;line-height:1.4;font-weight:600;margin:14px 0 14px;color:var(--ink)}
+.slide .who{display:flex;align-items:center;gap:10px}
+.slide .who b{display:block;font-size:14px}
+.slide .who small{display:block;font-size:12px;color:var(--ink2)}
+.face{width:44px;height:44px;flex:0 0 44px;border-radius:50%}
+.dots{display:flex;justify-content:center;gap:6px;margin:8px 0 8px}
+.dots i{width:7px;height:7px;border-radius:50%;background:#d6d6e0}
+.dots i.on{background:var(--sel);width:18px;border-radius:4px}
