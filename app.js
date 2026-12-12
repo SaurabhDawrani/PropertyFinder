@@ -669,17 +669,22 @@
   }
   function scrHomes() {
     stash(); fillHomes();
-    var h = '<h1>My homes</h1>', cards = '', tShare = 0, tRent = 0, tPay = 0, tVal = 0, nAct = 0, acts = [], list = [];
+    var h = '<h1>My homes</h1>', cards = '', tShare = 0, tRent = 0, tPay = 0, tVal = 0, nAct = 0, acts = [], list = [], used = {};
     S.homes.forEach(function (hm, i) {
       withHome(hm, function () {
-        var c = ownCalc(), ops = opportunities(c), open = ops[0] && ops[0].worth, one = '';
+        var c = ownCalc(), ops = opportunities(c), open = ops[0] && ops[0].worth, one = '', pick = open ? ops[0] : null;
+        if (pick && used[pick.id]) {
+          var alt = ops.filter(function (x) { return x.id === 'rent' && !used.rent && x.worth; })[0];
+          pick = alt || (!used.let && c.r && c.r.nw ? { id: 'let', title: 'Rent it out: new leases pay', gapLabel: aed(c.r.nw) + ' a year' } : (ops.filter(function (x) { return !used[x.id]; })[0] || pick));
+        }
+        if (pick) used[pick.id] = 1;
         tShare += c.share; tPay += c.payment; tVal += c.value; if (c.o.lets) tRent += c.o.rentIn / 12;
-        if (open) { nAct++; acts.push([c.b.name, ops[0].title, ops[0].gapLabel]); }
+        if (open) { nAct++; acts.push([c.b.name, pick.title, pick.gapLabel]); }
         one += '<a class="card homecard' + (open ? ' act' : '') + '" href="#/statement" data-act="openhome" data-i="' + i + '"><h2>' + esc(c.b.name) + '</h2>';
         one += '<p class="muted">' + bhk(S.beds) + ' · ' + num(S.size) + ' sq ft' + (S.unit ? ' · Unit ' + esc(S.unit) : '') + '</p>';
         one += '<div class="row"><span>Worth about</span><b>' + aed(c.value) + '</b></div>';
         one += '<div class="row"><span>Yours</span><b>' + (c.o.hasLoan ? aed(c.share) : 'All of it') + '</b></div>';
-        one += '<div class="row"><span>' + (open ? '<span class="tag">Action</span> ' + ops[0].title : '<span class="tag none">No action</span> Nothing worth doing this month') + '</span><b>' + (open ? ops[0].gapLabel : '') + ' &#8250;</b></div></a>';
+        one += '<div class="row"><span>' + (open ? '<span class="tag">Action</span> ' + pick.title : '<span class="tag none">No action</span> Nothing worth doing this month') + '</span><b>' + (open ? pick.gapLabel : '') + ' &#8250;</b></div></a>';
         list.push([open ? 0 : 1, one]);
       });
     });
