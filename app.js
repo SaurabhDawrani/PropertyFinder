@@ -382,6 +382,14 @@
     h += '<p>Likely range <b>' + aed(v.low) + ' to ' + aed(v.high) + '</b></p>' + rangeBar(v, true);
     h += (v.conf === 'High' ? '<p style="margin-top:10px"><span class="badge High">High confidence</span> <span class="muted small">' + v.confWhy + '.</span></p>' : '<p class="muted small" style="margin-top:10px">Based on ' + (v.psf.src === 'building' ? 'recent sales of this home type in this building' : 'Town Square sales of this home type') + '.</p>') + '</div>';
 
+    var rrA = rentFor(b, S.beds), lmA = D.meta.lastFullMonth || 11;
+    var mmA = COM.monthly[k] && COM.monthly[k]['2025'][lmA - 1] >= 5 ? COM.monthly[k] : COM.monthly.all, yoyA = mmA['2026'][lmA - 1] / mmA['2025'][lmA - 1] - 1;
+    var dirA = hh.length >= 2 ? hh[hh.length - 1][1] / hh[hh.length - 2][1] - 1 : 0, acts = [];
+    acts.push(['#/yours', 'Check your home loan', Math.round(COM.loanShare * 100) + '% of buyers in Town Square borrow. See how much of this home is yours, and whether another bank would save you money.']);
+    acts.push(['#/let', 'Rent it out', 'New leases in ' + rrA.src + ' pay ' + aed(rrA.nw) + ' a year, a ' + (rrA.nw / v.yours * 100).toFixed(1) + '% return on this home.']);
+    acts.push(['#/post', 'Sell it', 'Homes like yours are selling ' + Math.abs(Math.round(yoyA * 100)) + '% ' + (yoyA < 0 ? 'slower' : 'faster') + ' than a year ago, and prices are ' + (Math.abs(dirA) < 0.01 ? 'flat' : (dirA > 0 ? 'up ' : 'down ') + Math.abs(dirA * 100).toFixed(0) + '%') + ' since mid-year. See what you would walk away with.']);
+    if (b.kind === 'flat' && COM.medianPrice['th|3']) { var tgA = COM.medianPrice['th|3']; acts.push(['#/yours', 'Move up to a townhouse', 'A 3-bed townhouse here sells for about ' + aed(tgA) + ' and needs about ' + aed(buyCosts(tgA).total) + ' in cash. See how far you are.']); }
+    h += '<h3 style="margin-top:4px">What you can do now</h3><div class="list acts">' + acts.map(function (a) { return '<a href="' + a[0] + '"><span><b>' + a[1] + '</b><small>' + a[2] + '</small></span><i>&#8250;</i></a>'; }).join('') + '</div><p class="muted small" style="margin:-2px 2px 14px">From this month\'s sale and lease records.</p>';
     var sameS = b.sales.filter(function (x) { return x[1] === S.beds; }), listS = (sameS.length >= 3 ? sameS : b.sales).slice(0, 3);
     if (listS.length) {
       h += '<div class="card"><h3>Recently sold in this building</h3>';
@@ -414,8 +422,6 @@
     h += fold('how', 'How we worked it out', '', how);
 
     h += '<a class="btn" href="#/yours">See what is yours</a>';
-    h += '<a class="btn ghost" href="#/post">Put my home in front of buyers</a>';
-    h += '<a class="btn ghost" href="#/let">Rent it out</a>';
     return h;
   }
   function scrYours() {
